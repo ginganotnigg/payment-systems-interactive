@@ -1,0 +1,57 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--psi-font);
+  background: var(--psi-bg);
+  color: var(--psi-text);
+  line-height: 1.55;
+}
+
+a {
+  color: var(--psi-accent);
+}
+
+.layout {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.layout h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.layout .lead {
+  color: var(--psi-muted);
+  margin: 0 0 1.5rem;
+}
+
+.lesson-section {
+  margin-bottom: 1.5rem;
+}
+
+.lesson-section h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+
+.metrics {
+  font-family: var(--psi-mono);
+  font-size: 0.8125rem;
+  color: var(--psi-muted);
+  margin-top: 0.75rem;
+}
+
+nav.site-nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
