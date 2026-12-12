@@ -49,8 +49,10 @@ export class Scheduler {
   }
 
   async drain(): Promise<void> {
-    const last = this.queue.length > 0 ? this.queue[this.queue.length - 1].at : this.clock.now;
-    await this.runUntil(last + 1);
+    while (this.queue.length > 0) {
+      const end = this.queue[this.queue.length - 1]!.at;
+      await this.runUntil(end);
+    }
   }
 
   cancelAll(): void {

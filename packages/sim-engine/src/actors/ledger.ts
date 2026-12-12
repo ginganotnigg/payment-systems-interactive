@@ -19,6 +19,39 @@ export class Ledger {
   constructor(private log: EventLog) {}
 
   /** Transfer `amount` minor units from `from` to `to` (simple double-entry). */
+  /** Post a balanced journal. Returns error message when Σ lines ≠ 0. */
+  postJournal(lines: LedgerLine[], at: number): { ok: true; id: string } | { ok: false; error: string } {
+    if (lines.length < 2) {
+      return { ok: false, error: "journal needs at least two lines" };
+    }
+    const sum = lines.reduce((s, l) => s + l.amountMinor, 0);
+    if (sum !== 0) {
+      this.log.append(
+        {
+          type: "ledger.rejected",
+          actor: "Ledger",
+          message: `Rejected unbalanced journal (sum=${sum})`,
+          payload: { sum, lines },
+        },
+        at,
+      );
+      return { ok: false, error: `debits must equal credits (sum=${sum})` };
+    }
+    const id = `j-${this.journals.length + 1}`;
+    const ref = lines[0]?.ref ?? "manual";
+    this.journals.push({ id, lines: lines.map((l) => ({ ...l, ref: l.ref || ref })), createdAt: at });
+    this.log.append(
+      {
+        type: "ledger.debit",
+        actor: "Ledger",
+        message: `Journal ${id} posted (${lines.length} lines)`,
+        payload: { id, lines },
+      },
+      at,
+    );
+    return { ok: true, id };
+  }
+
   postTransfer(from: string, to: string, amountMinor: number, ref: string, at: number): void {
     if (amountMinor <= 0) throw new Error("amount must be positive");
     const id = `j-${this.journals.length + 1}`;

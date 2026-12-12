@@ -1,5 +1,12 @@
 import { Link } from "react-router-dom";
 
+const CHAPTERS = [
+  { path: "/en/chapters/00-why-payments", title: "Chapter 0 — Why payments are hard" },
+  { path: "/en/chapters/02-ledger", title: "Chapter 2 — Double-entry ledger" },
+  { path: "/en/chapters/04-idempotency", title: "Chapter 4 — Idempotency ⭐" },
+  { path: "/en/chapters/07-bank-psp", title: "Chapter 7 — Bank / PSP ⭐" },
+];
+
 export function HomePage() {
   return (
     <div className="layout">
@@ -10,15 +17,17 @@ export function HomePage() {
       <p className="lead">
         Money is not created or destroyed. Every lesson keeps a live invariant checker on screen.
       </p>
-      <h2>Chapters (MVP)</h2>
+      <h2>MVP chapters</h2>
       <ul>
-        <li>
-          <Link to="/en/chapters/04-idempotency">Chapter 4 — Idempotency ⭐</Link>
-        </li>
-        <li>
-          <span style={{ color: "var(--psi-muted)" }}>Chapter 0, 2, 7 — coming in P1</span>
-        </li>
+        {CHAPTERS.map((c) => (
+          <li key={c.path}>
+            <Link to={c.path}>{c.title}</Link>
+          </li>
+        ))}
       </ul>
+      <p style={{ fontSize: "0.875rem", color: "var(--psi-muted)" }}>
+        Next in plan: Ch 1, 3, 5, 6, 8 → see docs/IMPLEMENTATION_PLAN.md
+      </p>
     </div>
   );
 }
