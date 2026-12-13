@@ -1,0 +1,23 @@
+---
+title: "Chapter 4 — Idempotency"
+chapter: 4
+simScenario: ch04-idempotency
+seed: 424242
+---
+
+## Hook
+
+A customer taps **Pay** once. Their phone loses signal, the app retries, and PayX debits the wallet twice.
+
+## Concept
+
+An **idempotency key** lets the API recognize duplicate `POST` attempts and return the stored response instead of charging again.
+
+## Break it / Fix it
+
+Use seed `424242`. Run without idempotency, then enable it and run again—metrics and invariants should match the cheat sheet in the implementation plan.
+
+## Real world
+
+- [Stripe: Idempotent requests](https://stripe.com/docs/api/idempotent_requests)
+- [PayPal: Idempotency](https://developer.paypal.com/api/rest/reference/idempotency/)

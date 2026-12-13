@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   runIdempotencyScenario,
   CH04_BREAK_IT_CONFIG,
@@ -7,6 +6,7 @@ import {
   type IdempotencyScenarioResult,
 } from "@payment/sim-engine";
 import { EventTimeline, InvariantBar, SimulationControls } from "@payment/ui-kit";
+import { ChapterShell } from "../components/ChapterShell";
 
 export function Chapter04Page() {
   const [idempotencyEnabled, setIdempotencyEnabled] = useState(false);
@@ -34,19 +34,8 @@ export function Chapter04Page() {
   }, [idempotencyEnabled]);
 
   return (
-    <div className="layout">
-      <nav className="site-nav">
-        <Link to="/en">Home</Link>
-        <span>Chapter 4</span>
-      </nav>
-      <h1>Idempotency</h1>
-      <p className="lead">
-        Hook: flaky network → client retries <code>POST /payments</code> with the same idempotency
-        key. Without server-side deduplication, Acme Wallet debits twice.
-      </p>
-
+    <ChapterShell slug="04-idempotency">
       <section className="lesson-section">
-        <h2>Simulation</h2>
         <SimulationControls
           idempotencyEnabled={idempotencyEnabled}
           onIdempotencyChange={setIdempotencyEnabled}
@@ -66,11 +55,9 @@ export function Chapter04Page() {
           </button>
         </SimulationControls>
       </section>
-
       {result && (
         <>
           <section className="lesson-section">
-            <h2>Invariants</h2>
             <InvariantBar results={result.invariants} />
             <div className="metrics">
               charges={result.metrics.chargeCount} · idempotency_hits=
@@ -79,21 +66,12 @@ export function Chapter04Page() {
             </div>
           </section>
           <section className="lesson-section">
-            <h2>Event log</h2>
             <div className="psi-panel">
               <EventTimeline events={result.events} />
             </div>
           </section>
         </>
       )}
-
-      <section className="lesson-section">
-        <h2>Takeaway</h2>
-        <p>
-          Store the idempotency key with the successful response (or in-flight fingerprint). Retries
-          must return the same outcome—not run the side effect again.
-        </p>
-      </section>
-    </div>
+    </ChapterShell>
   );
 }

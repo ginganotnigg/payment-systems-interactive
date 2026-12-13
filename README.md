@@ -12,7 +12,7 @@ pnpm test
 pnpm dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) — MVP chapters **0, 2, 4, 7** are linked from the home page.
+Open [http://localhost:5173](http://localhost:5173) — chapters **0–12** in English (`/en`) and Vietnamese UI (`/vi`).
 
 1. Leave **Idempotency OFF**, click **Run scenario** → watch `noDoubleCharge` fail.
 2. Turn **Idempotency ON**, run again with the **same seed** → invariants pass.

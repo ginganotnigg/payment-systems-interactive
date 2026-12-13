@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   runNaiveTransferScenario,
   CH00_BREAK_IT_CONFIG,
@@ -7,6 +6,7 @@ import {
   type NaiveTransferScenarioResult,
 } from "@payment/sim-engine";
 import { BreakFixPanel, EventTimeline, InvariantBar } from "@payment/ui-kit";
+import { ChapterShell } from "../components/ChapterShell";
 
 export function Chapter00Page() {
   const [useFixStack, setUseFixStack] = useState(false);
@@ -22,19 +22,8 @@ export function Chapter00Page() {
   }, []);
 
   return (
-    <div className="layout">
-      <nav className="site-nav">
-        <Link to="/en">Home</Link>
-        <span>Chapter 0</span>
-      </nav>
-      <h1>Why payments are hard</h1>
-      <p className="lead">
-        Hook: PayX stores balances as mutable columns. Double-tap Pay or a crash between debit and
-        credit—and <code>moneyConserved</code> breaks.
-      </p>
-
+    <ChapterShell slug="00-why-payments">
       <section className="lesson-section">
-        <h2>Simulation</h2>
         <BreakFixPanel
           seed={CH00_BREAK_IT_CONFIG.seed}
           toggleLabel="Use double-entry ledger + single-flight guard"
@@ -47,11 +36,9 @@ export function Chapter00Page() {
           running={running}
         />
       </section>
-
       {result && (
         <>
           <section className="lesson-section">
-            <h2>Invariants</h2>
             <InvariantBar results={result.invariants} />
             <div className="metrics">
               transfers={result.metrics.completedTransfers} · client=
@@ -59,13 +46,12 @@ export function Chapter00Page() {
             </div>
           </section>
           <section className="lesson-section">
-            <h2>Event log</h2>
             <div className="psi-panel">
               <EventTimeline events={result.events} />
             </div>
           </section>
         </>
       )}
-    </div>
+    </ChapterShell>
   );
 }

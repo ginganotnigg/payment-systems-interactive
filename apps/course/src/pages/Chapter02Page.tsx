@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { EventLog, Ledger, type LedgerLine } from "@payment/sim-engine";
 import { InvariantBar, LedgerTable } from "@payment/ui-kit";
+import { ChapterShell } from "../components/ChapterShell";
 
 const START_LINES: LedgerLine[] = [
   { account: "assets:cash", amountMinor: -1000, ref: "opening" },
@@ -76,17 +76,7 @@ export function Chapter02Page() {
   };
 
   return (
-    <div className="layout">
-      <nav className="site-nav">
-        <Link to="/en">Home</Link>
-        <span>Chapter 2</span>
-      </nav>
-      <h1>Double-entry ledger</h1>
-      <p className="lead">
-        Balances are <em>computed</em> from immutable journals. Try posting lines that do not sum to
-        zero—the ledger rejects them.
-      </p>
-
+    <ChapterShell slug="02-ledger">
       <section className="lesson-section">
         <h2>Ledger Explorer</h2>
         <InvariantBar results={invariants} />
@@ -129,6 +119,6 @@ export function Chapter02Page() {
           Event log ({log.getAll().length} entries) — flip signs on one line to see rejection.
         </p>
       </section>
-    </div>
+    </ChapterShell>
   );
 }

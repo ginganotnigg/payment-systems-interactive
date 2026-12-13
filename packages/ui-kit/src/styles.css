@@ -114,6 +114,28 @@
   font-weight: 500;
 }
 
+.psi-state-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.psi-state-node {
+  font-family: var(--psi-mono);
+  font-size: 0.7rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--psi-border);
+  color: var(--psi-muted);
+}
+
+.psi-state-node.active {
+  border-color: var(--psi-accent);
+  color: var(--psi-accent);
+  background: color-mix(in srgb, var(--psi-accent) 12%, transparent);
+}
+
 .psi-toggle {
   display: flex;
   align-items: center;

@@ -73,7 +73,7 @@ flowchart LR
 
 ## Phase 3 — Complete (week 11–14)
 
-- Ch 9–12, Chaos Mode (multi-fault), full `content/vi/`.
+- [x] Ch 9–12, Chaos Mode (multi-fault), routes `/vi` + chapter copy i18n, `content/vi/` MDX stubs.
 
 ## Phase 4 — Community
 
