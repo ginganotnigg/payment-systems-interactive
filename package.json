@@ -7,7 +7,7 @@
     "dev": "pnpm --filter @payment/course dev",
     "test": "pnpm -r run test",
     "lint": "pnpm -r run lint",
-    "typecheck": "pnpm -r run typecheck"
+    "typecheck": "pnpm --filter @payment/sim-engine build && pnpm -r run typecheck"
   },
   "devDependencies": {
     "typescript": "^5.7.2"
