@@ -3,5 +3,6 @@
   "installCommand": "pnpm install",
   "buildCommand": "pnpm --filter @payment/course build",
   "outputDirectory": "apps/course/dist",
-  "framework": "vite"
+  "framework": "vite",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
