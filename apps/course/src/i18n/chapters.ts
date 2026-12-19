@@ -104,7 +104,7 @@ const VI: ChapterCopy[] = [
   {
     slug: "02-ledger",
     title: "Sổ cái kế toán kép",
-    lead: "Số dư tính từ journal bất biến, không ghi đè.",
+    lead: "Chương 0 chỉ có kho số dư. Chương này mới thêm sổ cái.",
     navLabel: "Chương 2",
   },
   {
@@ -140,7 +140,7 @@ const VI: ChapterCopy[] = [
   {
     slug: "08-reconciliation",
     title: "Đối soát",
-    lead: "Phân loại lệch ledger vs sao kê trước T+1.",
+    lead: "Phân loại lệch sổ cái với sao kê trước T+1.",
     navLabel: "Chương 8",
   },
   {

@@ -1,9 +1,9 @@
 import { Ledger } from "../actors/ledger.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced, noDoubleChargeForRef } from "../invariants/ledger.js";
 import { moneyConserved } from "../invariants/money.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export interface SettlementScenarioConfig {
   seed: number;
@@ -23,6 +23,8 @@ export interface SettlementScenarioResult {
     platformFeeMinor: number;
     customerRefundedMinor: number;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const PAY_REF = "pay-settle-1";
@@ -123,6 +125,7 @@ export async function runSettlementScenario(
       platformFeeMinor: platformFee,
       customerRefundedMinor: customerRefunded,
     },
+    ...snapshotRun(sim),
   };
 }
 

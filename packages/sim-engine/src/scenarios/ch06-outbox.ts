@@ -1,8 +1,8 @@
 import { Ledger } from "../actors/ledger.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced } from "../invariants/ledger.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export interface OutboxScenarioConfig {
   seed: number;
@@ -20,6 +20,8 @@ export interface OutboxScenarioResult {
     outboxRelayed: boolean;
     downstreamProcessed: boolean;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 export async function runOutboxScenario(
@@ -156,6 +158,7 @@ export async function runOutboxScenario(
     events: [...sim.log.getAll()],
     invariants,
     metrics: { ...flags },
+    ...snapshotRun(sim),
   };
 }
 

@@ -78,6 +78,16 @@ export class Ledger {
     return this.journals;
   }
 
+  snapshotBalances(): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const journal of this.journals) {
+      for (const line of journal.lines) {
+        out[line.account] = (out[line.account] ?? 0) + line.amountMinor;
+      }
+    }
+    return out;
+  }
+
   balance(account: string): number {
     return this.journals
       .flatMap((j) => j.lines)

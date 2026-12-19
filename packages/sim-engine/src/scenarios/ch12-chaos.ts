@@ -1,16 +1,18 @@
 import { Ledger } from "../actors/ledger.js";
 import { IdempotencyStore } from "../actors/idempotency-store.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced, noDoubleChargeForRef } from "../invariants/ledger.js";
 import { moneyConserved } from "../invariants/money.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export interface ChaosScenarioConfig {
   seed: number;
   defensesEnabled: boolean;
   clientRetries: number;
   webhookDuplicates: number;
+  idemKey?: boolean;
+  webhookDedup?: boolean;
 }
 
 export interface ChaosScenarioResult {
@@ -22,6 +24,8 @@ export interface ChaosScenarioResult {
     idempotencyHits: number;
     downstreamOk: boolean;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const IDEM_KEY = "chaos-1";
@@ -41,7 +45,8 @@ export async function runChaosScenario(config: ChaosScenarioConfig): Promise<Cha
   sim.state.set("ledger", ledger);
   sim.state.set("initial", initial);
 
-  const defenses = config.defensesEnabled;
+  const idemOn = config.idemKey ?? config.defensesEnabled;
+  const dedupOn = config.webhookDedup ?? config.defensesEnabled;
   let charges = 0;
   let idemHits = 0;
   let downstreamOk = false;
@@ -72,7 +77,7 @@ export async function runChaosScenario(config: ChaosScenarioConfig): Promise<Cha
       sim.clock.now,
     );
 
-    if (defenses) {
+    if (idemOn) {
       const cached = idem.get(IDEM_KEY);
       if (cached) {
         idemHits += 1;
@@ -97,9 +102,10 @@ export async function runChaosScenario(config: ChaosScenarioConfig): Promise<Cha
       { type: "webhook.received", actor: "Bank", message: `webhook ${evt}`, payload: {} },
       sim.clock.now,
     );
-    if (defenses && seenWebhooks.has(evt)) return;
+    if (dedupOn && seenWebhooks.has(evt)) return;
     seenWebhooks.add(evt);
-    if (!defenses) charge();
+    // Naive webhook re-captures the same payment ref instead of treating it as a new charge intent.
+    if (!dedupOn) charge();
     downstreamOk = true;
   };
 
@@ -125,6 +131,7 @@ export async function runChaosScenario(config: ChaosScenarioConfig): Promise<Cha
     events: [...sim.log.getAll()],
     invariants,
     metrics: { charges, idempotencyHits: idemHits, downstreamOk },
+    ...snapshotRun(sim),
   };
 }
 

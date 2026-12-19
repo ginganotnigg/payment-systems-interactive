@@ -20,6 +20,10 @@ export class NaiveWallet {
     return sum;
   }
 
+  snapshotBalances(): Record<string, number> {
+    return Object.fromEntries(this.balances);
+  }
+
   /** Step 1 only — models UPDATE accounts SET balance = balance - amount */
   debitOnly(account: string, amountMinor: number, ref: string, at: number): void {
     const current = this.getBalance(account);

@@ -1,10 +1,10 @@
 import { Ledger } from "../actors/ledger.js";
 import { NaiveWallet } from "../actors/naive-wallet.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced, noDoubleChargeForRef } from "../invariants/ledger.js";
 import { moneyConserved } from "../invariants/money.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export interface NaiveTransferScenarioConfig {
   seed: number;
@@ -27,6 +27,8 @@ export interface NaiveTransferScenarioResult {
     clientBalance: number;
     merchantBalance: number;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const PAYMENT_REF = "pay-ui-1";
@@ -45,10 +47,12 @@ export async function runNaiveTransferScenario(
 
   naive.setBalance(CLIENT, INITIAL);
   naive.setBalance(MERCHANT, 0);
-  ledger.postTransfer(SYSTEM, CLIENT, INITIAL, "seed", 0);
+  if (config.useLedger) {
+    ledger.postTransfer(SYSTEM, CLIENT, INITIAL, "seed", 0);
+    sim.state.set("ledger", ledger);
+  }
 
   sim.state.set("naive", naive);
-  sim.state.set("ledger", ledger);
   sim.state.set("initialTotal", INITIAL);
   sim.state.set("metrics", { completedTransfers: 0 });
 
@@ -176,6 +180,7 @@ export async function runNaiveTransferScenario(
       clientBalance,
       merchantBalance,
     },
+    ...snapshotRun(sim),
   };
 }
 

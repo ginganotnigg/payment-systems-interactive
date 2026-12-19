@@ -1,11 +1,13 @@
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { amountCapRule, runRules, velocityRule, type FraudTxn } from "../fraud/rules.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export interface FraudScenarioConfig {
   seed: number;
   rulesEnabled: boolean;
+  velocityEnabled?: boolean;
+  amountCapEnabled?: boolean;
 }
 
 export interface FraudScenarioResult {
@@ -16,6 +18,8 @@ export interface FraudScenarioResult {
     approved: number;
     blocked: number;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const BURST: FraudTxn[] = [
@@ -27,16 +31,20 @@ const BURST: FraudTxn[] = [
 
 export async function runFraudScenario(config: FraudScenarioConfig): Promise<FraudScenarioResult> {
   const sim = createSimulator({ seed: config.seed });
-  const rules = config.rulesEnabled
-    ? [velocityRule(3, 500), amountCapRule(6000)]
-    : [];
+  const velocityOn = config.velocityEnabled ?? config.rulesEnabled;
+  const capOn = config.amountCapEnabled ?? config.rulesEnabled;
+  const rules = [
+    ...(velocityOn ? [velocityRule(3, 500)] : []),
+    ...(capOn ? [amountCapRule(6000)] : []),
+  ];
+  const anyRule = rules.length > 0;
 
   const history: FraudTxn[] = [];
   let approved = 0;
   let blocked = 0;
 
   sim.registerInvariant(() => {
-    const ok = config.rulesEnabled ? blocked >= 1 : false;
+    const ok = anyRule ? blocked >= 1 : false;
     return {
       name: "fraudCaught",
       ok,
@@ -89,6 +97,7 @@ export async function runFraudScenario(config: FraudScenarioConfig): Promise<Fra
     events: [...sim.log.getAll()],
     invariants,
     metrics: { approved, blocked },
+    ...snapshotRun(sim),
   };
 }
 

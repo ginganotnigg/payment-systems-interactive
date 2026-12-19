@@ -6,6 +6,7 @@
     "build": "pnpm -r run build",
     "dev": "pnpm --filter @payment/course dev",
     "test": "pnpm -r run test",
+    "test:e2e": "pnpm --filter @payment/course test:e2e",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm --filter @payment/sim-engine build && pnpm -r run typecheck"
   },

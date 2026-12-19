@@ -1,8 +1,17 @@
-export { createSimulator, type InvariantResult, type Simulator } from "./core/simulator.js";
+export { createSimulator, snapshotRun, type InvariantResult, type Simulator } from "./core/simulator.js";
 export { VirtualClock } from "./core/clock.js";
 export { createRng } from "./core/rng.js";
 export { EventLog } from "./core/event-log.js";
-export type { SimEvent } from "./core/event-log.js";
+export type { SimEvent, NodeId, GuardId, InvariantId } from "./core/event-log.js";
+export type { Frame } from "./core/simulator.js";
+export type {
+  ScenarioDefinition,
+  ScenarioTrace,
+  Topology,
+  GuardDef,
+  I18n,
+} from "./core/scenario.js";
+export { getScenario, listScenarios, runScenario } from "./scenarios/registry.js";
 export { Ledger } from "./actors/ledger.js";
 export type { LedgerJournal, LedgerLine } from "./actors/ledger.js";
 export { NaiveWallet } from "./actors/naive-wallet.js";

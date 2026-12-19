@@ -1,9 +1,9 @@
 import { Ledger } from "../actors/ledger.js";
 import { BankPSP } from "../actors/bank-psp.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced, noDoubleChargeForRef } from "../invariants/ledger.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export type PaymentStatus = "pending" | "succeeded" | "unknown" | "failed";
 
@@ -32,6 +32,8 @@ export interface BankTimeoutScenarioResult {
     unknownDurationMs: number;
     webhooksProcessed: number;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const PAYMENT_REF = "pay-bank-1";
@@ -70,6 +72,12 @@ export async function runBankTimeoutScenario(
 
   sim.registerInvariant(ledgerBalanced);
   sim.registerInvariant(noDoubleChargeForRef(PAYMENT_REF));
+  sim.registerInvariant(() => ({
+    name: "noStuckUnknown",
+    ok: status !== "unknown",
+    message: status === "unknown" ? "payment still unknown after timeout" : `status ${status}`,
+    at: sim.clock.now,
+  }));
 
   sim.log.append(
     { type: "scenario.start", message: "Chapter 7: Bank timeout", payload: { ...config } },
@@ -218,6 +226,7 @@ export async function runBankTimeoutScenario(
       unknownDurationMs,
       webhooksProcessed,
     },
+    ...snapshotRun(sim),
   };
 }
 

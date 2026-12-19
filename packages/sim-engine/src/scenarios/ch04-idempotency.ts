@@ -1,13 +1,15 @@
 import { Ledger } from "../actors/ledger.js";
 import { IdempotencyStore } from "../actors/idempotency-store.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced, noDoubleChargeForRef } from "../invariants/ledger.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export interface IdempotencyScenarioConfig {
   seed: number;
   idempotencyEnabled: boolean;
+  /** Per-key lock. Defaults to `idempotencyEnabled` so old fix-it configs stay serialized. */
+  idempotencyLock?: boolean;
   amountMinor: number;
   clientAttempts: number;
   retryDelayMs: number;
@@ -25,6 +27,8 @@ export interface IdempotencyScenarioResult {
     idempotencyHits: number;
     clientAccountBalance: number;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const PAYMENT_REF = "pay-charge-1";
@@ -57,11 +61,12 @@ export async function runIdempotencyScenario(
     0,
   );
 
+  const lockEnabled = config.idempotencyLock ?? config.idempotencyEnabled;
   let processing = false;
   const waitQueue: Array<() => void> = [];
 
   const acquireLock = async (): Promise<() => void> => {
-    if (!config.idempotencyEnabled) {
+    if (!lockEnabled) {
       return () => {};
     }
     while (processing) {
@@ -158,13 +163,77 @@ export async function runIdempotencyScenario(
   };
 
   let t = 0;
-  if (config.concurrentDuplicates && !config.idempotencyEnabled) {
-    sim.scheduler.schedule(0, () => processPayment(1), "race-a");
-    sim.scheduler.schedule(0, () => processPayment(2), "race-b");
+  if (config.concurrentDuplicates && !lockEnabled) {
+    // Both requests observe the store before either writes — check-then-act.
+    const seen = new Map<number, boolean>();
+    const observe = (attempt: number) => {
+      sim.log.append(
+        {
+          type: "http.request",
+          actor: "Client",
+          message: `POST /payments (attempt ${attempt}, key=${IDEMPOTENCY_KEY})`,
+          payload: { attempt, key: IDEMPOTENCY_KEY },
+          from: "client",
+          to: "api",
+          flow: "request",
+          correlationId: `attempt-${attempt}`,
+        },
+        sim.clock.now,
+      );
+      const hit = config.idempotencyEnabled && Boolean(idem.get(IDEMPOTENCY_KEY));
+      seen.set(attempt, hit);
+      if (hit) {
+        idem.recordHit(IDEMPOTENCY_KEY, sim.clock.now);
+        const m = sim.state.get("metrics") as { idempotencyHits: number };
+        m.idempotencyHits += 1;
+      }
+    };
+    const commit = (attempt: number) => {
+      if (seen.get(attempt)) {
+        sim.log.append(
+          {
+            type: "http.response",
+            actor: "ApiServer",
+            message: `200 replayed (idempotency)`,
+            payload: { replayed: true },
+            from: "idemStore",
+            to: "client",
+            flow: "replay",
+            guard: "idemKey",
+          },
+          sim.clock.now,
+        );
+        return;
+      }
+      chargeOnce();
+      if (config.idempotencyEnabled) {
+        idem.set(
+          IDEMPOTENCY_KEY,
+          { status: "completed", chargeRef: PAYMENT_REF, storedAt: sim.clock.now },
+          sim.clock.now,
+        );
+      }
+      sim.log.append(
+        {
+          type: "http.response",
+          actor: "ApiServer",
+          message: `200 OK chargeRef=${PAYMENT_REF}`,
+          payload: { amountMinor: config.amountMinor },
+          from: "api",
+          to: "client",
+          flow: "response",
+        },
+        sim.clock.now,
+      );
+    };
+    sim.scheduler.schedule(0, () => observe(1), "race-observe-a");
+    sim.scheduler.schedule(0, () => observe(2), "race-observe-b");
+    sim.scheduler.schedule(1, () => commit(1), "race-commit-a");
+    sim.scheduler.schedule(1, () => commit(2), "race-commit-b");
     t = config.retryDelayMs;
     for (let i = 2; i < config.clientAttempts; i++) {
       const attempt = i + 1;
-      sim.scheduler.schedule(t, () => processPayment(attempt), "client-retry");
+      sim.scheduler.schedule(Math.max(t, 2), () => processPayment(attempt), "client-retry");
       t += config.retryDelayMs;
     }
   } else {
@@ -195,6 +264,7 @@ export async function runIdempotencyScenario(
       idempotencyHits: metricsState.idempotencyHits,
       clientAccountBalance: ledger.balance(CLIENT),
     },
+    ...snapshotRun(sim),
   };
 }
 

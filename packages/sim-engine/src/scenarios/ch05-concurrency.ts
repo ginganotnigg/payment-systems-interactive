@@ -1,8 +1,8 @@
 import { Ledger } from "../actors/ledger.js";
-import { createSimulator } from "../core/simulator.js";
+import { createSimulator, snapshotRun } from "../core/simulator.js";
 import { ledgerBalanced } from "../invariants/ledger.js";
 import type { SimEvent } from "../core/event-log.js";
-import type { InvariantResult } from "../core/simulator.js";
+import type { Frame, InvariantResult } from "../core/simulator.js";
 
 export type LockStrategy = "none" | "for_update" | "optimistic";
 
@@ -22,6 +22,8 @@ export interface ConcurrencyScenarioResult {
     successfulWithdrawals: number;
     endingBalance: number;
   };
+  frames: Frame[];
+  firstViolation?: { invariant: string; seq: number; node?: string };
 }
 
 const CLIENT = "client";
@@ -147,6 +149,7 @@ export async function runConcurrencyScenario(
       successfulWithdrawals: success,
       endingBalance: ledger.balance(CLIENT),
     },
+    ...snapshotRun(sim),
   };
 }
 

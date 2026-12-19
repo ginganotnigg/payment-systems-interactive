@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { getScenario } from "@payment/sim-engine";
+import { LESSONS } from "./catalog.js";
+import { STATIC_TOPOLOGY } from "./topologies.js";
+
+describe("lesson content", () => {
+  it("every chapter has bilingual steps and at least three questions", () => {
+    expect(LESSONS.length).toBe(13);
+    for (const lesson of LESSONS) {
+      const questions = lesson.steps.filter((s) => s.question);
+      expect(questions.length).toBeGreaterThanOrEqual(3);
+      for (const step of lesson.steps) {
+        expect(step.title.en.length).toBeGreaterThan(0);
+        expect(step.title.vi.length).toBeGreaterThan(0);
+        expect(step.body.en.length).toBeGreaterThan(0);
+        expect(step.body.vi.length).toBeGreaterThan(0);
+        if (step.sim) {
+          const scenario = getScenario(step.sim.scenario);
+          for (const guard of [...step.sim.guards, ...(step.sim.compareGuards ?? [])]) {
+            expect(scenario.guards.some((g) => g.id === guard)).toBe(true);
+          }
+        }
+        const q = step.question;
+        if (!q) continue;
+        expect(q.prompt.en.length).toBeGreaterThan(0);
+        expect(q.prompt.vi.length).toBeGreaterThan(0);
+        if (q.kind === "pickGuards") {
+          expect(q.answer?.length).toBeGreaterThan(0);
+          expect(q.choices?.length).toBeGreaterThan(1);
+        } else if (q.kind === "order") {
+          expect(q.items?.length).toBeGreaterThan(1);
+        } else {
+          const correct = (q.options ?? []).filter((o) => o.correct);
+          expect(correct).toHaveLength(1);
+        }
+      }
+    }
+  });
+
+  it("introduces the ledger in chapter 2, not chapter 0", () => {
+    const ch00 = getScenario("ch00-naive-transfer");
+    expect(ch00.topology.nodes.some((n) => n.id === "ledger" || n.label.vi === "Sổ cái")).toBe(false);
+    expect(ch00.topology.nodes.some((n) => n.id === "wallet")).toBe(true);
+    expect(STATIC_TOPOLOGY["02-ledger"].nodes.some((n) => n.id === "ledger")).toBe(true);
+    const ch02 = LESSONS.find((lesson) => lesson.slug === "02-ledger");
+    expect(ch02?.steps[0]?.hideNodes).toContain("ledger");
+    expect(ch02?.steps[1]?.introduce).toContain("ledger");
+  });
+});
