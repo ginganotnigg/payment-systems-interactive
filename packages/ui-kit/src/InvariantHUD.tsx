@@ -13,9 +13,22 @@ export interface InvariantHUDProps {
 const ACCOUNT: Record<string, { en: string; vi: string }> = {
   client: { en: "Customer", vi: "Khách" },
   "client-wallet": { en: "Customer", vi: "Khách" },
-  merchant: { en: "Merchant", vi: "Cửa hàng" },
+  customer: { en: "Customer", vi: "Khách" },
+  merchant: { en: "Shop", vi: "Cửa hàng" },
+  platform: { en: "Platform fee", vi: "Phí nền tảng" },
   "system-float": { en: "Opening float", vi: "Tiền mở sổ" },
   "bank-float": { en: "Bank float", vi: "Tiền ngân hàng" },
+};
+
+const FALLBACK: Record<string, { en: string; vi: string }> = {
+  moneyConserved: { en: "Money conserved", vi: "Tiền được bảo toàn" },
+  ledgerBalanced: { en: "Ledger balanced", vi: "Sổ cái cân" },
+  noDoubleCharge: { en: "No double charge", vi: "Không trừ hai lần" },
+  noNegativeBalance: { en: "No negative balance", vi: "Không âm số dư" },
+  eventuallyPublished: { en: "News sent", vi: "Tin đã gửi" },
+  noStuckUnknown: { en: "Leaves unknown", vi: "Thoát trạng thái chưa rõ" },
+  merchantNetCorrect: { en: "Shop net", vi: "Tiền cửa hàng đúng" },
+  fraudCaught: { en: "Fraud caught", vi: "Chặn được gian lận" },
 };
 
 const METRIC: Record<string, { en: string; vi: string }> = {
@@ -44,7 +57,7 @@ export function InvariantHUD({
   const rows = final.map((inv) => {
     const live = frame?.invariants[inv.name];
     const ok = live ? live.ok : inv.ok;
-    return { name: inv.name, ok, label: labels?.[inv.name] ?? inv.name };
+    return { name: inv.name, ok, label: labels?.[inv.name] ?? FALLBACK[inv.name]?.[locale] ?? inv.name };
   });
   return (
     <div className="psi-hud" aria-live="polite">

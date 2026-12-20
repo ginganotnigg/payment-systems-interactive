@@ -147,7 +147,7 @@ const ch00: ScenarioDefinition = {
   id: "ch00-naive-transfer",
   topology: topo(
     [
-      { id: "client", label: label("Client", "Client"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
       { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
       { id: "wallet", label: label("Balance store", "Kho số dư"), kind: "store", pos: [2, 1], posMobile: [0, 2] },
     ],
@@ -184,9 +184,9 @@ const ch04: ScenarioDefinition = {
   id: "ch04-idempotency",
   topology: topo(
     [
-      { id: "client", label: label("Client", "Client"), kind: "actor", pos: [0, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
       { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
-      { id: "idemStore", label: label("Idempotency store", "Kho idempotency"), kind: "store", pos: [1, 0], guard: "idemKey" },
+      { id: "idemStore", label: label("Payment names", "Tên lần trả"), kind: "store", pos: [1, 0], guard: "idemKey" },
       { id: "lock", label: label("Per-key lock", "Khóa theo key"), kind: "service", pos: [2, 0], guard: "idemLock" },
       { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1] },
     ],
@@ -323,7 +323,7 @@ const ch07: ScenarioDefinition = {
   id: "ch07-bank-timeout",
   topology: topo(
     [
-      { id: "client", label: label("Client", "Client"), kind: "actor", pos: [0, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
       { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
       { id: "bank", label: label("Acme Bank", "Acme Bank"), kind: "external", pos: [2, 1] },
       { id: "poller", label: label("Status poller", "Poll trạng thái"), kind: "service", pos: [2, 0], guard: "statusPoll" },
@@ -446,9 +446,9 @@ const ch12: ScenarioDefinition = {
   id: "ch12-chaos",
   topology: topo(
     [
-      { id: "client", label: label("Client", "Client"), kind: "actor", pos: [0, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
       { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
-      { id: "idemStore", label: label("Idempotency", "Idempotency"), kind: "store", pos: [1, 0], guard: "idemKey" },
+      { id: "idemStore", label: label("Payment names", "Tên lần trả"), kind: "store", pos: [1, 0], guard: "idemKey" },
       { id: "bank", label: label("Bank webhook", "Webhook NH"), kind: "external", pos: [2, 0] },
       { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1] },
     ],
@@ -466,6 +466,7 @@ const ch12: ScenarioDefinition = {
   invariants: [
     { id: "noDoubleCharge", kind: "safety", label: label("No double charge", "Không trừ hai lần") },
     { id: "moneyConserved", kind: "safety", label: label("Money conserved", "Tiền được bảo toàn") },
+    { id: "ledgerBalanced", kind: "safety", label: label("Ledger balanced", "Sổ cái cân") },
   ],
   defaultFaults: { clientRetries: 3, webhookDuplicates: 2 },
   presets: { break: [], fix: ["idemKey", "webhookDedup"] },

@@ -9,8 +9,8 @@ export function nodePosition(
   if (mobile) {
     const pos = node?.posMobile ?? node?.pos ?? [0, 0];
     const stack = node?.posMobile ? pos[1] : pos[0] + pos[1];
-    return { x: 160, y: 56 + stack * 96 };
+    return { x: 160, y: 64 + stack * 110 };
   }
   const pos = node?.pos || [0, 0];
-  return { x: 90 + pos[0] * 180, y: 70 + pos[1] * 100 };
+  return { x: 90 + pos[0] * 180, y: 78 + pos[1] * 110 };
 }

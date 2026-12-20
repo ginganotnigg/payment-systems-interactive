@@ -13,6 +13,7 @@ import {
   GuardToggleBar,
   ImpactMatrix,
   InvariantHUD,
+  MoneyBoard,
   QuestionCard,
   SystemDiagram,
   TracePlayer,
@@ -21,6 +22,7 @@ import { getChapterCopy } from "../i18n/chapters.js";
 import { useLocale } from "../i18n/useLocale.js";
 import { getLesson } from "../lessons/catalog.js";
 import { filterTopology, STATIC_TOPOLOGY } from "../lessons/topologies.js";
+import { getWorkflow } from "../lessons/workflows.js";
 import { useProgress } from "../hooks/useProgress.js";
 import { Chapter01Page } from "../pages/Chapter01Page.js";
 import { Chapter02Page } from "../pages/Chapter02Page.js";
@@ -76,6 +78,7 @@ export function LessonPlayer() {
 
   const scenarioId = current?.sim?.scenario;
   const scenario = scenarioId ? getScenario(scenarioId) : null;
+  const workflow = !scenarioId ? getWorkflow(slug, current?.hideNodes) : null;
   const baseTopology = scenario?.topology ?? STATIC_TOPOLOGY[slug] ?? null;
   const topology = baseTopology ? filterTopology(baseTopology, current?.hideNodes) : null;
   const stepKey = `${slug}:${current?.id ?? ""}`;
@@ -83,7 +86,10 @@ export function LessonPlayer() {
 
   useEffect(() => {
     setGuards(new Set(current?.sim?.guards ?? []));
-    setPlaying(Boolean(current?.sim?.autoplay) && current?.question?.kind !== "predict");
+    setPlaying(
+      (Boolean(current?.sim?.autoplay) || Boolean(!current?.sim?.scenario && getWorkflow(slug, current?.hideNodes))) &&
+        current?.question?.kind !== "predict",
+    );
     setSeq(0);
     setCompareTrace(null);
     setTrace(null);
@@ -108,6 +114,12 @@ export function LessonPlayer() {
       cancel = true;
     };
   }, [scenarioId, guards, answered, current?.id, current?.sim?.faults, current?.sim?.compareGuards]);
+
+  useEffect(() => {
+    if (scenarioId || !workflow || !answered) return;
+    setTrace(workflow);
+    setSeq(workflow.frames[0]?.seq ?? 0);
+  }, [scenarioId, workflow, answered, current?.id]);
 
   useEffect(() => {
     if (!playing || !trace) return;
@@ -173,6 +185,11 @@ export function LessonPlayer() {
     () => trace?.frames.find((f) => f.seq === seq) ?? trace?.frames[0],
     [trace, seq],
   );
+  const opening =
+    trace?.frames.find((item) => Object.keys(item.balances).length > 0)?.balances ??
+    trace?.frames[0]?.balances ??
+    {};
+  const closing = trace?.frames[trace.frames.length - 1]?.balances ?? {};
 
   const added = useMemo(() => {
     if (!topology) return [];
@@ -263,6 +280,9 @@ export function LessonPlayer() {
               locale={locale}
               added={added}
             />
+          )}
+          {trace && frame && (
+            <MoneyBoard opening={opening} current={frame.balances} closing={closing} locale={locale} />
           )}
           {scenario && current.sim?.guardsEditable && scenario.guards.length > 0 && (
             <GuardToggleBar

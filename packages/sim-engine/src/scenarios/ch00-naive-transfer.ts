@@ -48,8 +48,8 @@ export async function runNaiveTransferScenario(
   naive.setBalance(CLIENT, INITIAL);
   naive.setBalance(MERCHANT, 0);
   if (config.useLedger) {
-    ledger.postTransfer(SYSTEM, CLIENT, INITIAL, "seed", 0);
     sim.state.set("ledger", ledger);
+    ledger.postTransfer(SYSTEM, CLIENT, INITIAL, "seed", 0);
   }
 
   sim.state.set("naive", naive);

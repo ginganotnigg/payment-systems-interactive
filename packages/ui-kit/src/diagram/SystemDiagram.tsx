@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { GuardId, NodeId, ScenarioTrace, Topology } from "@payment/sim-engine";
+import { humanCaption } from "./captions.js";
 import { nodePosition } from "./layout.js";
 
 export interface SystemDiagramProps {
@@ -20,12 +21,40 @@ const KIND: Record<string, { en: string; vi: string }> = {
   external: { en: "Outside", vi: "Bên ngoài" },
 };
 
-function caption(message: string | undefined, locale: "en" | "vi"): string | null {
-  if (!message) return null;
-  if (/^Chapter \d+:/.test(message) || message === "Done" || message === "Scenario finished") {
-    return locale === "vi" ? "Bắt đầu kịch bản" : "Scenario start";
+function money(amount: number, locale: "en" | "vi"): string {
+  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US").format(amount);
+}
+
+function nodeMoney(id: NodeId, balances: Record<string, number> | undefined, locale: "en" | "vi"): string | null {
+  if (!balances) return null;
+  const customer = balances.client ?? balances["client-wallet"] ?? balances.customer;
+  const shop = balances.merchant;
+  if (id === "client" && balances.amount !== undefined) {
+    return money(balances.amount, locale);
   }
-  return message;
+  if (id === "client" && customer !== undefined) {
+    return `${locale === "vi" ? "Khách" : "Customer"} ${money(customer, locale)}`;
+  }
+  if (id === "wallet") {
+    if (balances.shares !== undefined) {
+      return `${locale === "vi" ? "Tổng" : "Total"} ${money(balances.shares, locale)}`;
+    }
+    if (customer !== undefined && shop !== undefined) {
+      return `${locale === "vi" ? "Khách" : "Cust."} ${money(customer, locale)} · ${locale === "vi" ? "CH" : "Shop"} ${money(shop, locale)}`;
+    }
+    if (shop !== undefined) return `${locale === "vi" ? "Cửa hàng" : "Shop"} ${money(shop, locale)}`;
+  }
+  if (id === "ledger") {
+    if (balances.ledger !== undefined) return money(balances.ledger, locale);
+    if (customer !== undefined && shop !== undefined) {
+      return `${locale === "vi" ? "Khách" : "Cust."} ${money(customer, locale)} · ${locale === "vi" ? "CH" : "Shop"} ${money(shop, locale)}`;
+    }
+  }
+  if (id === "bank" && balances.bank !== undefined) return money(balances.bank, locale);
+  if (id === "api" && balances.held !== undefined && balances.held > 0) {
+    return `${locale === "vi" ? "Giữ" : "Held"} ${money(balances.held, locale)}`;
+  }
+  return null;
 }
 
 export function SystemDiagram({
@@ -117,23 +146,29 @@ export function SystemDiagram({
           const hot = broken && trace?.firstViolation?.node === node.id;
           const focus = highlight?.includes(node.id);
           const isNew = added?.includes(node.id);
+          const amount = nodeMoney(node.id, frame?.balances, locale);
           return (
             <g
               key={node.id}
-              transform={`translate(${p.x - 64} ${p.y - 32})`}
+              transform={`translate(${p.x - 64} ${p.y - 38})`}
               className={`psi-node ${hot ? "broken" : ""} ${focus ? "focus" : ""} ${isNew ? "added" : ""}`}
               onClick={() => onNodeClick?.(node.id)}
             >
-              <rect width={128} height={64} rx={14} className={`kind-${node.kind}`} />
+              <rect width={128} height={76} rx={14} className={`kind-${node.kind}`} />
               {isNew && (
                 <text x={8} y={14} className="psi-node-badge">
                   {locale === "vi" ? "mới" : "new"}
                 </text>
               )}
-              <text x={64} y={28} textAnchor="middle">
+              <text x={64} y={24} textAnchor="middle">
                 {node.label[locale]}
               </text>
-              <text x={64} y={46} textAnchor="middle" className="psi-node-kind">
+              {amount && (
+                <text x={64} y={42} textAnchor="middle" className="psi-node-money">
+                  {amount}
+                </text>
+              )}
+              <text x={64} y={amount ? 60 : 46} textAnchor="middle" className="psi-node-kind">
                 {hot
                   ? locale === "vi"
                     ? "Đang lệch"
@@ -168,9 +203,9 @@ export function SystemDiagram({
           ))}
         </tbody>
       </table>
-      {frame && caption(frame.event.message, locale) && (
+      {frame && humanCaption(frame.event.message, locale, frame.event.payload) && (
         <p className="psi-diagram-event" aria-live="polite">
-          {caption(frame.event.message, locale)}
+          {humanCaption(frame.event.message, locale, frame.event.payload)}
         </p>
       )}
     </div>

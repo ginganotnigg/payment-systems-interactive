@@ -179,6 +179,39 @@
   font-size: 9px;
 }
 
+.psi-node-money {
+  fill: #f4d27a;
+  font-size: 9px;
+}
+
+.psi-money {
+  margin: 0.75rem 0;
+}
+
+.psi-money h3 {
+  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+}
+
+.psi-money table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.psi-money th,
+.psi-money td {
+  border-bottom: 1px solid var(--psi-border);
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+}
+
+.psi-money td:not(:first-child),
+.psi-money th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .psi-node.added rect {
   stroke: var(--psi-accent);
   stroke-width: 2.5;

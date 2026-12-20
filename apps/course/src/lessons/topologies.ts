@@ -20,9 +20,9 @@ const L = (en: string, vi: string) => ({ en, vi });
 export const STATIC_TOPOLOGY: Record<string, Topology> = {
   "01-money": {
     nodes: [
-      { id: "client", label: L("Amount", "Số tiền"), kind: "actor", pos: [0, 1] },
-      { id: "api", label: L("Splitter", "Bộ chia"), kind: "service", pos: [1, 1] },
-      { id: "wallet", label: L("Shares", "Các phần"), kind: "store", pos: [2, 1] },
+      { id: "client", label: L("Amount", "Số tiền"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: L("Splitter", "Bộ chia"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "wallet", label: L("Shares", "Các phần"), kind: "store", pos: [2, 1], posMobile: [0, 2] },
     ],
     edges: [
       { id: "a", from: "client", to: "api" },
@@ -31,21 +31,23 @@ export const STATIC_TOPOLOGY: Record<string, Topology> = {
   },
   "02-ledger": {
     nodes: [
-      { id: "api", label: L("API", "API"), kind: "service", pos: [0, 1] },
-      { id: "ledger", label: L("Ledger", "Sổ cái"), kind: "store", pos: [1, 1] },
-      { id: "wallet", label: L("Balance store", "Kho số dư"), kind: "store", pos: [2, 1] },
+      { id: "client", label: L("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: L("API", "API"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "ledger", label: L("Ledger", "Sổ cái"), kind: "store", pos: [2, 0], posMobile: [0, 2] },
+      { id: "wallet", label: L("Balance store", "Kho số dư"), kind: "store", pos: [2, 2], posMobile: [0, 3] },
     ],
     edges: [
+      { id: "c", from: "client", to: "api" },
       { id: "j", from: "api", to: "ledger" },
       { id: "b", from: "ledger", to: "wallet" },
     ],
   },
   "03-lifecycle": {
     nodes: [
-      { id: "client", label: L("Client", "Client"), kind: "actor", pos: [0, 1] },
-      { id: "api", label: L("Authorize", "Authorize"), kind: "service", pos: [1, 0] },
-      { id: "bank", label: L("Capture", "Capture"), kind: "service", pos: [1, 2] },
-      { id: "ledger", label: L("Settle", "Settle"), kind: "store", pos: [2, 1] },
+      { id: "client", label: L("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: L("Hold", "Giữ tiền"), kind: "service", pos: [1, 0], posMobile: [0, 1] },
+      { id: "bank", label: L("Take", "Lấy tiền"), kind: "service", pos: [1, 2], posMobile: [0, 2] },
+      { id: "ledger", label: L("Settle", "Tất toán"), kind: "store", pos: [2, 1], posMobile: [0, 3] },
     ],
     edges: [
       { id: "a", from: "client", to: "api" },
@@ -55,9 +57,9 @@ export const STATIC_TOPOLOGY: Record<string, Topology> = {
   },
   "08-reconciliation": {
     nodes: [
-      { id: "ledger", label: L("Ledger", "Sổ cái"), kind: "store", pos: [0, 1] },
-      { id: "recon", label: L("Reconcile", "Đối soát"), kind: "service", pos: [1, 1] },
-      { id: "bank", label: L("Bank statement", "Sao kê"), kind: "external", pos: [2, 1] },
+      { id: "ledger", label: L("Ledger", "Sổ cái"), kind: "store", pos: [0, 1], posMobile: [0, 0] },
+      { id: "recon", label: L("Checker", "Đối soát"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "bank", label: L("Bank statement", "Sao kê"), kind: "external", pos: [2, 1], posMobile: [0, 2] },
     ],
     edges: [
       { id: "l", from: "ledger", to: "recon" },
@@ -66,16 +68,16 @@ export const STATIC_TOPOLOGY: Record<string, Topology> = {
   },
   "11-compliance": {
     nodes: [
-      { id: "client", label: L("Browser", "Trình duyệt"), kind: "actor", pos: [0, 1] },
-      { id: "tokenizer", label: L("Tokenizer", "Tokenizer"), kind: "service", pos: [1, 1] },
-      { id: "api", label: L("API", "API"), kind: "service", pos: [2, 1] },
-      { id: "ledger", label: L("Database", "Database"), kind: "store", pos: [2, 0] },
+      { id: "client", label: L("Browser", "Trình duyệt"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "tokenizer", label: L("Card swap", "Đổi thẻ"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "api", label: L("API", "API"), kind: "service", pos: [2, 1], posMobile: [0, 2] },
+      { id: "ledger", label: L("Database", "Kho dữ liệu"), kind: "store", pos: [2, 0], posMobile: [0, 3] },
     ],
     edges: [
       { id: "t", from: "client", to: "tokenizer" },
       { id: "a", from: "tokenizer", to: "api" },
       { id: "d", from: "api", to: "ledger" },
     ],
-    zones: [{ id: "pci", label: L("PCI scope", "Phạm vi PCI"), nodes: ["client", "tokenizer"] }],
+    zones: [{ id: "pci", label: L("Card-number zone", "Vùng số thẻ"), nodes: ["client", "tokenizer"] }],
   },
 };

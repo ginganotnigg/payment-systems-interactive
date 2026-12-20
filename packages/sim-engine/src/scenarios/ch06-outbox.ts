@@ -32,9 +32,8 @@ export async function runOutboxScenario(
   const CLIENT = "client";
   const MERCHANT = "merchant";
   const SYSTEM = "system-float";
-  ledger.postTransfer(SYSTEM, CLIENT, 5000, "seed", 0);
-
   sim.state.set("ledger", ledger);
+  ledger.postTransfer(SYSTEM, CLIENT, 5000, "seed", 0);
   const flags = {
     dbCommitted: false,
     eventPublished: false,

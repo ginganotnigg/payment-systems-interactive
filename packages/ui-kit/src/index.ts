@@ -9,6 +9,7 @@ export { PciScopePanel } from "./PciScopePanel.js";
 export { SystemDiagram } from "./diagram/SystemDiagram.js";
 export { TracePlayer } from "./TracePlayer.js";
 export { InvariantHUD } from "./InvariantHUD.js";
+export { MoneyBoard } from "./MoneyBoard.js";
 export { GuardToggleBar } from "./GuardToggleBar.js";
 export { ImpactMatrix } from "./ImpactMatrix.js";
 export { QuestionCard } from "./questions/QuestionCard.js";

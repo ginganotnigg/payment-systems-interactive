@@ -37,13 +37,16 @@ describe("lesson content", () => {
     }
   });
 
-  it("introduces the ledger in chapter 2, not chapter 0", () => {
+  it("introduces the ledger in chapter 1, not chapter 0", () => {
     const ch00 = getScenario("ch00-naive-transfer");
     expect(ch00.topology.nodes.some((n) => n.id === "ledger" || n.label.vi === "Sổ cái")).toBe(false);
     expect(ch00.topology.nodes.some((n) => n.id === "wallet")).toBe(true);
     expect(STATIC_TOPOLOGY["02-ledger"].nodes.some((n) => n.id === "ledger")).toBe(true);
+    expect(STATIC_TOPOLOGY["02-ledger"].nodes.some((n) => n.id === "client")).toBe(true);
     const ch02 = LESSONS.find((lesson) => lesson.slug === "02-ledger");
     expect(ch02?.steps[0]?.hideNodes).toContain("ledger");
     expect(ch02?.steps[1]?.introduce).toContain("ledger");
+    expect(LESSONS[1]?.slug).toBe("02-ledger");
+    expect(LESSONS[2]?.slug).toBe("01-money");
   });
 });

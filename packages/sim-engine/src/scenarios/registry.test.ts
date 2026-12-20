@@ -52,4 +52,9 @@ describe("scenario registry", () => {
     expect(last?.balances["client-wallet"]).toBeTypeOf("number");
     expect(Object.keys(last?.balances ?? {}).length).toBeGreaterThan(0);
   });
+
+  it("ch12 frames keep customer balances", async () => {
+    const trace = await runScenario("ch12-chaos", [], undefined, 1212);
+    expect(trace.frames[0]?.balances.client).toBe(30_000);
+  });
 });

@@ -40,9 +40,8 @@ export async function runChaosScenario(config: ChaosScenarioConfig): Promise<Cha
   const MERCHANT = "merchant";
   const BANK = "bank-float";
   const initial = 30_000;
-  ledger.postTransfer(BANK, CLIENT, initial, "seed", 0);
-
   sim.state.set("ledger", ledger);
+  ledger.postTransfer(BANK, CLIENT, initial, "seed", 0);
   sim.state.set("initial", initial);
 
   const idemOn = config.idemKey ?? config.defensesEnabled;

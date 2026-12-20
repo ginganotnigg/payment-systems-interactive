@@ -49,9 +49,8 @@ export async function runBankTimeoutScenario(
   const CLIENT = "client";
   const MERCHANT = "merchant";
   const SYSTEM = "system-float";
-  ledger.postTransfer(SYSTEM, CLIENT, 20_000, "seed", 0);
-
   sim.state.set("ledger", ledger);
+  ledger.postTransfer(SYSTEM, CLIENT, 20_000, "seed", 0);
   const seenWebhooks = new Set<string>();
   let status: PaymentStatus = "pending";
   let unknownSince = -1;

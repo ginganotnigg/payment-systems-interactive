@@ -380,22 +380,22 @@ Bản hiện tại đã có stepper và một checklist thô, nhưng chưa theo 
 | Liền mạch giữa bước | Sang bước mới không nói cái gì vừa đổi | Banner “Đã thay đổi”: node mới trên sơ đồ, HUD đổi, checklist tick |
 | HUD / log cho người mới | `moneyConservedFAIL`, `system-float`, `[ledger.debit]` | Nhãn tiếng người, số dư Khách/Cửa hàng; nhật ký kỹ thuật thu gọn |
 | Câu hỏi thuật ngữ | Người mới thấy Ledger, lock mà chưa được giải thích | Mỗi thành phần mới có câu “X là gì / vì sao cần X” ngay khi xuất hiện |
-| Mạch kiến thức | Ch00 đã vẽ node **Sổ cái** và dạy ledger, trong khi sổ cái thuộc ch02 | Ch00 chỉ có Client → API → Kho số dư. Sổ cái xuất hiện lần đầu ở ch02 |
+| Mạch kiến thức | Ch00 đã vẽ node **Sổ cái** và dạy ledger, trong khi sổ cái thuộc chương 1 | Ch00 chỉ có Khách → API → Kho số dư. Sổ cái xuất hiện lần đầu ở chương 1 (slug `02-ledger`) |
 
 ### 9.1 Mạch kiến thức
 
-1. **Ch00** — kho số dư naive. Crash giữa trừ và cộng làm mất tiền. Chưa gọi tên sổ cái.
-2. **Ch01** — đơn vị tiền, chia phần dư.
-3. **Ch02** — giới thiệu sổ cái: số dư tính từ journal.
-4. **Ch03+** — được dùng lại “sổ cái” vì người học đã gặp ở ch02.
-5. **Ch04** — khi hiện khóa theo key, hỏi vì sao có key rồi vẫn cần khóa.
+1. **Ch00** — kho số dư. Crash giữa trừ và cộng làm mất tiền. Chưa gọi tên sổ cái.
+2. **Chương 1** (slug `02-ledger`) — giới thiệu sổ cái: số dư tính từ lịch sử.
+3. **Chương 2** (slug `01-money`) — đơn vị tiền, chia phần dư.
+4. **Ch03+** — được dùng lại “sổ cái” vì người học đã gặp ở chương 1.
+5. **Ch04** — khi hiện khóa theo tên, hỏi vì sao có tên rồi vẫn cần khóa.
 
 ### 9.2 Done khi
 
 - Mở `/vi/chapters/00-why-payments/1` thấy directory, sơ đồ không có node Sổ cái, HUD không hiện `moneyConserved` hay `system-float`.
 - Sang bước giải thích / bước sau, panel “Bạn sẽ học” tick, banner nêu thay đổi.
-- Ch02 là chương đầu tiên có node Sổ cái.
-- Ch01, 02, 03, 08, 11 có sơ đồ 2D của chương đó.
+- Chương 1 (slug `02-ledger`) là chương đầu tiên có node Sổ cái.
+- Chương 1, 2, 03, 08, 11 có sơ đồ 2D và một luồng yêu cầu chạy được, kèm bảng tiền trước / hiện tại / sau.
 
 ### 9.3 Khoảng trống còn lại sau bản skeleton (cùng ngày)
 
@@ -406,5 +406,7 @@ Bản đầu chỉ thêm list phẳng và sơ đồ hộp. So với reference v�
 | Directory dạng cây | Chương đang mở xổ các bước con; mỗi chương hiện tiến độ `n/m` |
 | Layout bài học | Sân khấu giữa, thẻ bước phải, panel “Bạn sẽ học” tách riêng luôn nhìn thấy, timeline số ở đáy sân khấu |
 | Sơ đồ 2D | Node theo loại có màu, gói tin chạy dọc cạnh, node mới có nhãn “mới”, ẩn caption kỹ thuật kiểu `Chapter 0: Naive transfer` |
-| Mạch ch02 | Bước 1 giữ kho số dư, ẩn sổ cái. Bước “Sổ cái là gì?” mới thêm node |
-| Câu hỏi thuật ngữ | Khi thành phần mới xuất hiện: khóa hàng (ch05), outbox (ch06), timeout/unknown (ch07), Idempotency-Key (ch04) |
+| Mạch chương 1 | Bước 1 giữ kho số dư, ẩn sổ cái. Bước “Sổ cái là gì?” mới thêm node |
+| Câu hỏi thuật ngữ | Khi thành phần mới xuất hiện: khóa hàng (ch05), outbox (ch06), timeout/unknown (ch07), tên lần trả (ch04) |
+| Luồng yêu cầu | Chương không có simulator vẫn có trace kịch bản: gói tin chạy, số dư trên node, bảng tiền trước / sau |
+| Tiền trước và sau | Mỗi lần chạy hiện bảng nguồn tiền: trước yêu cầu, hiện tại, sau yêu cầu |

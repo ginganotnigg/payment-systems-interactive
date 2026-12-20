@@ -34,9 +34,8 @@ export async function runConcurrencyScenario(
 ): Promise<ConcurrencyScenarioResult> {
   const sim = createSimulator({ seed: config.seed });
   const ledger = new Ledger(sim.log);
-  ledger.postTransfer(CASH, CLIENT, config.startingBalanceMinor, "seed", 0);
-
   sim.state.set("ledger", ledger);
+  ledger.postTransfer(CASH, CLIENT, config.startingBalanceMinor, "seed", 0);
   let version = 0;
   let dbLock = false;
   let success = 0;

@@ -42,9 +42,8 @@ export async function runSettlementScenario(
   const BANK = "bank-float";
   const initial = 50_000;
 
-  ledger.postTransfer(BANK, CUSTOMER, initial, "seed", 0);
-
   sim.state.set("ledger", ledger);
+  ledger.postTransfer(BANK, CUSTOMER, initial, "seed", 0);
   sim.state.set("initial", initial);
 
   sim.registerInvariant(ledgerBalanced);
