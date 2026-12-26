@@ -27,7 +27,7 @@ export function SimulationControls({
           checked={idempotencyEnabled}
           onChange={(e) => onIdempotencyChange(e.target.checked)}
         />
-        Idempotency enabled (API stores key → response)
+        Idempotency enabled (app server stores key → response)
       </label>
       <p style={{ fontSize: "0.875rem", color: "var(--psi-muted)", margin: "0.75rem 0" }}>
         Seed <code>{seed}</code> — same seed for Break it / Fix it comparison.

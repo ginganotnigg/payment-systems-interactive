@@ -148,7 +148,7 @@ const ch00: ScenarioDefinition = {
   topology: topo(
     [
       { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
-      { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
       { id: "wallet", label: label("Balance store", "Kho số dư"), kind: "store", pos: [2, 1], posMobile: [0, 2] },
     ],
     [
@@ -184,11 +184,11 @@ const ch04: ScenarioDefinition = {
   id: "ch04-idempotency",
   topology: topo(
     [
-      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
-      { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
-      { id: "idemStore", label: label("Payment names", "Tên lần trả"), kind: "store", pos: [1, 0], guard: "idemKey" },
-      { id: "lock", label: label("Per-key lock", "Khóa theo key"), kind: "service", pos: [2, 0], guard: "idemLock" },
-      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "idemStore", label: label("Payment names", "Tên lần trả"), kind: "store", pos: [1, 0], posMobile: [0, 2], guard: "idemKey" },
+      { id: "lock", label: label("Name lock", "Khóa theo tên"), kind: "service", pos: [2, 2], posMobile: [0, 3], guard: "idemLock" },
+      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1], posMobile: [0, 4] },
     ],
     [
       { id: "c-a", from: "client", to: "api" },
@@ -234,14 +234,12 @@ const ch05: ScenarioDefinition = {
   id: "ch05-concurrency",
   topology: topo(
     [
-      { id: "worker-a", label: label("Withdraw A", "Rút A"), kind: "actor", pos: [0, 0] },
-      { id: "worker-b", label: label("Withdraw B", "Rút B"), kind: "actor", pos: [0, 2] },
-      { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
-      { id: "ledger", label: label("Balance row", "Hàng số dư"), kind: "store", pos: [2, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "ledger", label: label("Balance row", "Hàng số dư"), kind: "store", pos: [2, 1], posMobile: [0, 2] },
     ],
     [
-      { id: "a", from: "worker-a", to: "api" },
-      { id: "b", from: "worker-b", to: "api" },
+      { id: "a", from: "client", to: "api" },
       { id: "l", from: "api", to: "ledger" },
     ],
   ),
@@ -283,13 +281,15 @@ const ch06: ScenarioDefinition = {
   id: "ch06-outbox",
   topology: topo(
     [
-      { id: "api", label: label("API", "API"), kind: "service", pos: [0, 1] },
-      { id: "ledger", label: label("Database", "Database"), kind: "store", pos: [1, 1] },
-      { id: "outbox", label: label("Outbox", "Outbox"), kind: "store", pos: [1, 0], guard: "outbox" },
-      { id: "relay", label: label("Relay", "Relay"), kind: "service", pos: [2, 0], guard: "outbox" },
-      { id: "downstream", label: label("Downstream", "Downstream"), kind: "external", pos: [2, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 2], posMobile: [0, 0] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [0, 1], posMobile: [0, 1] },
+      { id: "ledger", label: label("Database", "Cơ sở dữ liệu"), kind: "store", pos: [1, 1], posMobile: [0, 2] },
+      { id: "outbox", label: label("Outbox", "Hộp thư đi"), kind: "store", pos: [1, 0], posMobile: [0, 3], guard: "outbox" },
+      { id: "relay", label: label("Sender", "Người gửi"), kind: "service", pos: [2, 0], posMobile: [0, 4], guard: "outbox" },
+      { id: "downstream", label: label("Next system", "Hệ thống tiếp"), kind: "external", pos: [2, 1], posMobile: [0, 5] },
     ],
     [
+      { id: "c-a", from: "client", to: "api" },
       { id: "db", from: "api", to: "ledger" },
       { id: "ob", from: "api", to: "outbox", guard: "outbox" },
       { id: "rl", from: "outbox", to: "relay", guard: "outbox" },
@@ -323,12 +323,12 @@ const ch07: ScenarioDefinition = {
   id: "ch07-bank-timeout",
   topology: topo(
     [
-      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
-      { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
-      { id: "bank", label: label("Acme Bank", "Acme Bank"), kind: "external", pos: [2, 1] },
-      { id: "poller", label: label("Status poller", "Poll trạng thái"), kind: "service", pos: [2, 0], guard: "statusPoll" },
-      { id: "webhook", label: label("Webhook", "Webhook"), kind: "service", pos: [1, 2] },
-      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [1, 0] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "bank", label: label("Acme Bank server", "Máy chủ Acme Bank"), kind: "external", pos: [2, 1], posMobile: [0, 2] },
+      { id: "poller", label: label("Status check", "Hỏi trạng thái"), kind: "service", pos: [2, 0], posMobile: [0, 3], guard: "statusPoll" },
+      { id: "webhook", label: label("Bank news", "Tin ngân hàng"), kind: "service", pos: [2, 2], posMobile: [0, 4] },
+      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [1, 0], posMobile: [0, 5] },
     ],
     [
       { id: "c", from: "client", to: "api" },
@@ -344,7 +344,7 @@ const ch07: ScenarioDefinition = {
   ],
   invariants: [
     { id: "noDoubleCharge", kind: "safety", label: label("No double charge", "Không trừ hai lần") },
-    { id: "noStuckUnknown", kind: "liveness", label: label("Leaves unknown", "Thoát trạng thái unknown") },
+    { id: "noStuckUnknown", kind: "liveness", label: label("Leaves unknown", "Thoát trạng thái chưa biết") },
     { id: "ledgerBalanced", kind: "safety", label: label("Ledger balanced", "Sổ cái cân") },
   ],
   defaultFaults: { webhookDuplicates: 3 },
@@ -374,9 +374,9 @@ const ch09: ScenarioDefinition = {
   id: "ch09-settlement",
   topology: topo(
     [
-      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
-      { id: "api", label: label("Gateway", "Gateway"), kind: "service", pos: [1, 1] },
-      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1], posMobile: [0, 2] },
     ],
     [
       { id: "c", from: "client", to: "api" },
@@ -409,9 +409,9 @@ const ch10: ScenarioDefinition = {
   id: "ch10-fraud",
   topology: topo(
     [
-      { id: "client", label: label("Card tester", "Card tester"), kind: "actor", pos: [0, 1] },
-      { id: "risk", label: label("Risk engine", "Risk engine"), kind: "service", pos: [1, 1] },
-      { id: "api", label: label("API", "API"), kind: "service", pos: [2, 1] },
+      { id: "client", label: label("Card tester", "Người thử thẻ"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "risk", label: label("Risk check", "Bộ kiểm rủi ro"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [2, 1], posMobile: [0, 2] },
     ],
     [
       { id: "c", from: "client", to: "risk" },
@@ -446,11 +446,11 @@ const ch12: ScenarioDefinition = {
   id: "ch12-chaos",
   topology: topo(
     [
-      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1] },
-      { id: "api", label: label("API", "API"), kind: "service", pos: [1, 1] },
-      { id: "idemStore", label: label("Payment names", "Tên lần trả"), kind: "store", pos: [1, 0], guard: "idemKey" },
-      { id: "bank", label: label("Bank webhook", "Webhook NH"), kind: "external", pos: [2, 0] },
-      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1] },
+      { id: "client", label: label("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "api", label: label("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "idemStore", label: label("Payment names", "Tên lần trả"), kind: "store", pos: [1, 0], posMobile: [0, 2], guard: "idemKey" },
+      { id: "bank", label: label("Acme Bank server", "Máy chủ Acme Bank"), kind: "external", pos: [2, 0], posMobile: [0, 3] },
+      { id: "ledger", label: label("Ledger", "Sổ cái"), kind: "store", pos: [2, 1], posMobile: [0, 4] },
     ],
     [
       { id: "c", from: "client", to: "api" },

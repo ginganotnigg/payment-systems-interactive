@@ -18,7 +18,7 @@ const ACCOUNT: Record<string, { en: string; vi: string }> = {
   held: { en: "Held", vi: "Đang giữ" },
   ledger: { en: "Ledger", vi: "Sổ cái" },
   bank: { en: "Bank statement", vi: "Sao kê" },
-  panSeenByApi: { en: "API sees card number", vi: "API thấy số thẻ" },
+  panSeenByApi: { en: "App server sees card number", vi: "Máy chủ ứng dụng thấy số thẻ" },
 };
 
 const HIDDEN = new Set(["system-float", "bank-float", "vault", "cash"]);

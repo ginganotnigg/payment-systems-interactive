@@ -26,7 +26,7 @@ const FALLBACK: Record<string, { en: string; vi: string }> = {
   noDoubleCharge: { en: "No double charge", vi: "Không trừ hai lần" },
   noNegativeBalance: { en: "No negative balance", vi: "Không âm số dư" },
   eventuallyPublished: { en: "News sent", vi: "Tin đã gửi" },
-  noStuckUnknown: { en: "Leaves unknown", vi: "Thoát trạng thái chưa rõ" },
+  noStuckUnknown: { en: "Leaves unknown", vi: "Thoát trạng thái chưa biết" },
   merchantNetCorrect: { en: "Shop net", vi: "Tiền cửa hàng đúng" },
   fraudCaught: { en: "Fraud caught", vi: "Chặn được gian lận" },
 };

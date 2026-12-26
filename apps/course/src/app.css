@@ -85,6 +85,18 @@ a {
   font-size: 0.82rem;
 }
 
+.course-dir-row,
+.course-dir-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.course-dir-step {
+  justify-content: flex-start;
+}
+
 .course-dir a.active,
 .course-dir a:hover {
   background: #1a2332;
@@ -237,8 +249,33 @@ a {
   padding: 0;
 }
 
+.lesson-learns li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0.45rem 0;
+}
+
+.lesson-learn-box {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--psi-border);
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  margin-top: 0.15rem;
+}
+
 .lesson-learns li.done {
   color: var(--psi-ok);
+}
+
+.lesson-learns li.done .lesson-learn-box {
+  background: var(--psi-ok);
+  border-color: var(--psi-ok);
+  color: #0f1419;
 }
 
 .lesson-grid {
@@ -272,9 +309,12 @@ a {
   margin-top: 0.75rem;
 }
 
-.lesson-steps,
-.lesson-learns {
+.lesson-steps {
   padding-left: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.lesson-learns {
   font-size: 0.85rem;
 }
 

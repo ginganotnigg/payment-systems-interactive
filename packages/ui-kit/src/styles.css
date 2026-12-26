@@ -143,13 +143,25 @@
 .psi-diagram {
   width: 100%;
   height: auto;
-  background: #0f1419;
+  background: #16120e;
   border-radius: 10px;
   border: 1px solid var(--psi-border);
 }
 
+.psi-iso {
+  min-height: 320px;
+}
+
+.psi-person {
+  pointer-events: none;
+}
+
+.psi-building-icon {
+  pointer-events: none;
+}
+
 .psi-edge {
-  stroke: #3d4d66;
+  stroke: #5a4d3d;
   stroke-width: 2;
 }
 
@@ -306,8 +318,8 @@
 
 .psi-compare {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
 }
 
 .psi-compare-label,

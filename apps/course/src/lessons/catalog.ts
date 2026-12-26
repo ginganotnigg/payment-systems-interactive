@@ -19,9 +19,9 @@ export const LESSONS: Lesson[] = [
     scenario: "ch00-naive-transfer",
     minutes: 8,
     learns: [
-      { id: "store", text: t("A balance box keeps one current number per person", "Ô số dư giữ một số hiện tại cho mỗi người") },
-      { id: "crash", text: t("If the machine stops between take and give, money can vanish", "Nếu máy dừng giữa lúc trừ và lúc cộng, tiền có thể biến mất") },
-      { id: "gap", text: t("Two separate writes are the hole the next chapter will close", "Hai lần ghi tách rời là lỗ hổng chương sau sẽ bịt") },
+      { id: "store", text: t("What a balance box keeps, and what it forgets", "Ô số dư giữ gì, và quên gì") },
+      { id: "crash", text: t("Why a crash between take and give can make money vanish", "Vì sao máy dừng giữa lúc trừ và lúc cộng có thể làm tiền biến mất") },
+      { id: "gap", text: t("Why two separate writes are the hole the next chapter closes", "Vì sao hai lần ghi tách rời là lỗ hổng chương sau sẽ bịt") },
     ],
     terms: [
       {
@@ -39,11 +39,12 @@ export const LESSONS: Lesson[] = [
         tag: "problem",
         title: t("The customer paid. Where did the money go?", "Khách đã trả. Tiền đi đâu?"),
         body: t(
-          "Watch the payment. The customer starts with 10,000. After the machine stops, the customer has less, and the shop still has 0.",
-          "Xem lần trả tiền. Khách bắt đầu với 10.000. Sau khi máy dừng, khách bị ít tiền hơn, còn cửa hàng vẫn 0.",
+          "A customer pays the shop. The customer starts with 10,000. The machine takes the money, then stops before it can give that money to the shop. Watch the request, then look at the money board: before and after.",
+          "Khách trả tiền cho cửa hàng. Khách bắt đầu với 10.000. Máy trừ tiền, rồi dừng trước khi kịp cộng cho cửa hàng. Xem yêu cầu, rồi nhìn bảng tiền: trước và sau.",
         ),
         sim: { scenario: "ch00-naive-transfer", guards: [], autoplay: true },
         learns: ["crash"],
+        keyIdea: t("A payment is two writes. If the second never happens, the money is gone.", "Một lần trả là hai lần ghi. Nếu lần thứ hai không xảy ra, tiền biến mất."),
         change: t("Follow the payment from the customer to the shop.", "Theo dõi tiền đi từ khách sang cửa hàng."),
       },
       {
@@ -121,8 +122,9 @@ export const LESSONS: Lesson[] = [
     slug: "02-ledger",
     minutes: 10,
     learns: [
-      { id: "core", text: t("A balance is counted from the payment history", "Số dư được đếm từ lịch sử trả tiền") },
-      { id: "ledger", text: t("The ledger is the first history of where money moved", "Sổ cái là lịch sử đầu tiên của chỗ tiền đã đi") },
+      { id: "core", text: t("How a balance is counted from the payment history", "Số dư được đếm từ lịch sử trả tiền như thế nào") },
+      { id: "ledger", text: t("What a ledger keeps that a stored number cannot", "Sổ cái giữ gì mà một con số lưu sẵn không giữ được") },
+      { id: "path", text: t("The path of one payment: customer, app server, ledger, then balances", "Đường đi của một lần trả: khách, máy chủ ứng dụng, sổ cái, rồi số dư") },
     ],
     terms: [
       {
@@ -144,6 +146,7 @@ export const LESSONS: Lesson[] = [
           "PayX vẫn giữ một số cho mỗi người, đúng ô của chương 0. Xem một lần trả tiền: 3.000 phải rời khách và tới cửa hàng.",
         ),
         hideNodes: ["ledger"],
+        keyIdea: t("A stored number can be overwritten. History cannot.", "Số lưu sẵn có thể bị ghi đè. Lịch sử thì không."),
         change: t("Same balance box as chapter 0. The ledger is not on the diagram yet.", "Vẫn ô số dư của chương 0. Sổ cái chưa có trên sơ đồ."),
       },
       {
@@ -193,7 +196,7 @@ export const LESSONS: Lesson[] = [
         id: "fix",
         tag: "solution",
         title: t("Write the history, then count the balance", "Ghi lịch sử, rồi đếm số dư"),
-        body: t("Watch the request: customer → API → ledger → balances. Compare the money board before and after.", "Xem yêu cầu: khách → API → sổ cái → số dư. So bảng tiền trước và sau."),
+        body: t("Watch the request: customer → app server → ledger → balances. Compare the money board before and after.", "Xem yêu cầu: khách → máy chủ ứng dụng → sổ cái → số dư. So bảng tiền trước và sau."),
         change: t("The payment now leaves a history line, and both balances move.", "Lần trả tiền giờ để lại một dòng lịch sử, và cả hai số dư đều đổi."),
       },
       {
@@ -221,8 +224,9 @@ export const LESSONS: Lesson[] = [
     slug: "01-money",
     minutes: 8,
     learns: [
-      { id: "core", text: t("Money must be counted in whole smallest units", "Tiền phải được đếm bằng đơn vị nhỏ nhất, số nguyên") },
-      { id: "split", text: t("A split must add back to the original amount", "Các phần chia phải cộng lại đúng số gốc") },
+      { id: "core", text: t("Why money is counted in whole smallest units", "Vì sao tiền được đếm bằng đơn vị nhỏ nhất, số nguyên") },
+      { id: "split", text: t("Why a split must add back to the original amount", "Vì sao các phần chia phải cộng lại đúng số gốc") },
+      { id: "drift", text: t("Where a leftover unit goes when 100 is split by 3", "Đơn vị dư đi đâu khi chia 100 cho 3") },
     ],
     terms: [
       {
@@ -313,16 +317,17 @@ export const LESSONS: Lesson[] = [
     scenario: "ch04-idempotency",
     minutes: 12,
     learns: [
-      { id: "retry", text: t("A retry looks like a new payment unless the API can recognize it", "Lần gửi lại trông như lần trả mới nếu API không nhận ra") },
-      { id: "race", text: t("A name without a lock can still charge twice", "Có tên mà không khóa vẫn có thể trừ hai lần") },
+      { id: "retry", text: t("Why a retry looks like a new payment unless the app server can recognize it", "Vì sao lần gửi lại trông như lần trả mới nếu máy chủ ứng dụng không nhận ra") },
+      { id: "race", text: t("Why a name without a lock can still charge twice", "Vì sao có tên mà không khóa vẫn có thể trừ hai lần") },
+      { id: "name", text: t("What a payment name stores, and when a retry must reuse it", "Tên lần trả lưu gì, và khi nào lần gửi lại phải dùng lại") },
     ],
     terms: [
       {
         id: "idem",
         name: t("Payment name", "Tên lần trả"),
         def: t(
-          "A name the app sends with a payment so the API can see that a retry is the same payment, not a new one.",
-          "Cái tên app gửi kèm lần trả để API thấy lần gửi lại là cùng một lần trả, không phải lần mới.",
+          "A name the app sends with a payment so the app server can see that a retry is the same payment, not a new one.",
+          "Cái tên app gửi kèm lần trả để máy chủ ứng dụng thấy lần gửi lại là cùng một lần trả, không phải lần mới.",
         ),
       },
       {
@@ -339,7 +344,7 @@ export const LESSONS: Lesson[] = [
         id: "happy",
         tag: "problem",
         title: t("One tap, one charge", "Một lần bấm, một lần trừ"),
-        body: t("The customer taps once. Watch the money leave the customer once.", "Khách bấm một lần. Xem tiền rời khách đúng một lần."),
+        body: t("The customer taps Pay once. One request leaves the client, the app server writes the ledger, and the money leaves the customer once. Watch that happy path before the network fails.", "Khách bấm Trả tiền một lần. Một yêu cầu rời phía khách, máy chủ ứng dụng ghi sổ cái, và tiền rời khách đúng một lần. Xem đường đi suôn sẻ đó trước khi mạng hỏng."),
         sim: { scenario: "ch04-idempotency", guards: [], faults: { clientAttempts: 1, concurrentDuplicates: false }, autoplay: true },
         change: t("Same ledger as chapter 1. One request, one charge.", "Vẫn sổ cái của chương 1. Một yêu cầu, một lần trừ."),
       },
@@ -347,7 +352,7 @@ export const LESSONS: Lesson[] = [
         id: "predict",
         tag: "question",
         title: t("The response never arrives", "Câu trả lời không về"),
-        body: t("The app sends the payment again. Guess before the run. Watch the money board.", "App gửi lại lần trả. Đoán trước khi chạy. Nhìn bảng tiền."),
+        body: t("The customer tapped once, but the answer never came back. The app sends the same payment again, then again. One person can send many requests. Guess how many times the customer will be charged. The run waits until you answer. Then watch the packets and the money board.", "Khách bấm một lần, nhưng câu trả lời không về. App gửi lại cùng lần trả, rồi gửi lại nữa. Một người có thể gửi nhiều yêu cầu. Đoán khách sẽ bị trừ mấy lần. Lần chạy chờ đến khi bạn trả lời. Sau đó xem các gói tin và bảng tiền."),
         question: {
           kind: "predict",
           prompt: t("How many times will the customer be charged?", "Khách sẽ bị trừ mấy lần?"),
@@ -363,10 +368,10 @@ export const LESSONS: Lesson[] = [
       {
         id: "why",
         tag: "question",
-        title: t("Why the API cannot tell", "Vì sao API không nhận ra"),
+        title: t("Why the app server cannot tell", "Vì sao máy chủ ứng dụng không nhận ra"),
         body: t("The missing piece is a name for this payment, not a slow database.", "Thứ còn thiếu là tên của lần trả này, không phải cơ sở dữ liệu chậm."),
         question: why(
-          t("Why does the API treat the retry as a new payment?", "Vì sao API coi lần gửi lại là lần trả mới?"),
+          t("Why does the app server treat the retry as a new payment?", "Vì sao máy chủ ứng dụng coi lần gửi lại là lần trả mới?"),
           t("The request carries nothing that names the same payment", "Yêu cầu không mang gì để nhận ra cùng một lần trả"),
           t("The customer sent a different amount", "Khách gửi số tiền khác"),
           t("Without a name, every send is a fresh charge.", "Không có tên, mỗi lần gửi là một lần trừ mới."),
@@ -379,7 +384,7 @@ export const LESSONS: Lesson[] = [
         title: t("Give the payment a name", "Đặt tên cho lần trả"),
         body: t("Turn on the payment name and the lock. Later sends reuse the stored answer. Compare the two diagrams.", "Bật tên lần trả và khóa. Các lần gửi sau dùng lại câu trả lời đã lưu. So hai sơ đồ."),
         introduce: ["idem"],
-        change: t("A store for payment names appears next to the API.", "Kho tên lần trả xuất hiện cạnh API."),
+        change: t("A store for payment names appears next to the app server.", "Kho tên lần trả xuất hiện cạnh máy chủ ứng dụng."),
         sim: {
           scenario: "ch04-idempotency",
           guards: ["idemKey", "idemLock"],
@@ -485,6 +490,10 @@ function storyLesson(
         title: copy.problem.title,
         body: copy.problem.body,
         change: copy.problem.change,
+        keyIdea: t(
+          "Watch one request all the way through before naming the bug.",
+          "Xem hết một yêu cầu trước khi gọi tên lỗi.",
+        ),
         sim: scenario ? { scenario, guards: [], autoplay: true } : undefined,
         learns: [copy.learns[0]?.id ?? "core"],
       },
@@ -492,24 +501,43 @@ function storyLesson(
         id: "predict",
         tag: "question",
         title: t("Guess first", "Đoán trước"),
-        body: t("Watch the request and the money board, then answer.", "Xem yêu cầu và bảng tiền, rồi trả lời."),
+        body: t(
+          "Look at the request and the money board, then guess. The run waits until you answer.",
+          "Nhìn yêu cầu và bảng tiền, rồi đoán. Lần chạy chờ đến khi bạn trả lời.",
+        ),
+        keyIdea: t("A guess makes you look at the money, not the slogan.", "Đoán trước bắt bạn nhìn tiền, không nhìn khẩu hiệu."),
         question: copy.predict,
         sim: scenario ? { scenario, guards: [] } : undefined,
       },
-      { id: "why", tag: "question", title: t("Why", "Tại sao"), body: t("Answer from what you saw, not from a slogan.", "Trả lời từ điều vừa thấy, không từ khẩu hiệu."), question: copy.why },
+      {
+        id: "why",
+        tag: "question",
+        title: t("Why", "Tại sao"),
+        body: t(
+          "Answer from the request you just watched. The cause is usually a missing check, not a slow machine.",
+          "Trả lời từ yêu cầu vừa xem. Nguyên nhân thường là thiếu một lần kiểm, không phải máy chậm.",
+        ),
+        keyIdea: t("Name the missing check.", "Gọi tên lần kiểm còn thiếu."),
+        question: copy.why,
+      },
       {
         id: "fix",
         tag: "solution",
         title: copy.fix.title,
         body: copy.fix.body,
         change: copy.fix.change,
+        keyIdea: t("The fix should change the money, not only the diagram.", "Cách sửa phải làm đổi tiền, không chỉ đổi sơ đồ."),
         sim: scenario ? { scenario, guards: copy.fixGuards, guardsEditable: true, autoplay: true } : undefined,
       },
       {
         id: "whatif",
         tag: "question",
         title: t("What if", "Nếu thì"),
-        body: t("Change one thing and look at the money again.", "Đổi một thứ rồi nhìn lại tiền."),
+        body: t(
+          "Change one thing and look at the money again. A nearby mistake is often the next hole.",
+          "Đổi một thứ rồi nhìn lại tiền. Lỗi gần đó thường là lỗ hổng tiếp theo.",
+        ),
+        keyIdea: t("One protection rarely covers every nearby fault.", "Một lớp bảo vệ hiếm khi che hết lỗi gần đó."),
         question: copy.whatIf,
         sim: scenario ? { scenario, guards: [], guardsEditable: true } : undefined,
       },
@@ -518,6 +546,7 @@ function storyLesson(
         tag: "summary",
         title: t("Try it", "Thử"),
         body: copy.lab,
+        keyIdea: t("Turn the protection off and on, and watch the same request.", "Tắt rồi bật lớp bảo vệ, và xem cùng một yêu cầu."),
         sim: scenario ? { scenario, guards: copy.fixGuards, guardsEditable: true } : undefined,
       },
     ],
@@ -527,12 +556,13 @@ function storyLesson(
 LESSONS.push(
   storyLesson("03-lifecycle", undefined, {
     learns: [
-      { id: "core", en: "Holding money is not taking money", vi: "Giữ tiền chưa phải là lấy tiền" },
-      { id: "stages", en: "A payment moves through hold, take, then settle", vi: "Một lần trả đi qua giữ, lấy, rồi tất toán" },
+      { id: "core", en: "Why holding money is not the same as taking it", vi: "Vì sao giữ tiền chưa phải là lấy tiền" },
+      { id: "stages", en: "The path of one payment: hold, take, then settle", vi: "Đường đi của một lần trả: giữ, lấy, rồi tất toán" },
+      { id: "refund", en: "How a refund after settle differs from canceling a hold", vi: "Hoàn tiền sau tất toán khác hủy bước giữ thế nào" },
     ],
     problem: {
       title: t("Holding is not taking", "Giữ chưa phải lấy"),
-      body: t("The customer pays 5,000. First the money is held. Only later does it move to the shop. Watch the request and the money board.", "Khách trả 5.000. Trước hết tiền bị giữ. Sau đó mới chuyển sang cửa hàng. Xem yêu cầu và bảng tiền."),
+      body: t("The customer pays 5,000. First the money is held: the customer can no longer spend it, and the shop still has 0. Only later does it move to the shop. Watch the request, then compare the money board before and after each stage.", "Khách trả 5.000. Trước hết tiền bị giữ: khách không tiêu được nữa, cửa hàng vẫn 0. Sau đó tiền mới chuyển sang cửa hàng. Xem yêu cầu, rồi so bảng tiền trước và sau từng bước."),
       change: t("Follow one payment through hold, take, and settle.", "Theo một lần trả qua giữ, lấy, và tất toán."),
     },
     predict: {
@@ -567,11 +597,13 @@ LESSONS.push(
   }),
   storyLesson("05-concurrency", "ch05-concurrency", {
     learns: [
-      { id: "core", en: "Two requests can both spend the same old balance", vi: "Hai yêu cầu có thể cùng tiêu một số dư cũ" },
+      { id: "core", en: "Why two requests can both spend the same old balance", vi: "Vì sao hai yêu cầu có thể cùng tiêu một số dư cũ" },
+      { id: "wait", en: "How a row lock makes the second request wait", vi: "Khóa hàng bắt yêu cầu thứ hai chờ như thế nào" },
+      { id: "retry", en: "When the optimistic path retries instead of waiting", vi: "Khi nào cách lạc quan phải thử lại thay vì chờ" },
     ],
     problem: {
       title: t("Two withdrawals, one balance", "Hai lần rút, một số dư"),
-      body: t("The account has 1,000. Two withdrawals of 800 start together. Watch both requests read 1,000 before either writes.", "Tài khoản có 1.000. Hai lần rút 800 bắt đầu cùng lúc. Xem cả hai cùng đọc 1.000 trước khi ai kịp ghi."),
+        body: t("The account has 1,000. Two withdrawals of 800 start together. Each request reads 1,000, decides there is enough, and writes. Watch both requests leave the same client and overlap at the app server.", "Tài khoản có 1.000. Hai lần rút 800 bắt đầu cùng lúc. Mỗi yêu cầu đọc 1.000, thấy đủ tiền, rồi ghi. Xem cả hai yêu cầu rời cùng phía khách và chồng lên nhau ở máy chủ ứng dụng."),
       change: t("Two requests hit the same balance at once.", "Hai yêu cầu cùng đụng một số dư."),
     },
     predict: {
@@ -606,11 +638,13 @@ LESSONS.push(
   }),
   storyLesson("06-outbox", "ch06-outbox", {
     learns: [
-      { id: "core", en: "Saving the payment and sending the news can split apart", vi: "Lưu lần trả và gửi tin đi có thể bị tách đôi" },
+      { id: "core", en: "Why saving the payment and sending the news can split apart", vi: "Vì sao lưu lần trả và gửi tin đi có thể bị tách đôi" },
+      { id: "order", en: "The order that survives a crash: save first, then send", vi: "Thứ tự sống sót sau khi máy dừng: lưu trước, gửi sau" },
+      { id: "dup", en: "Why the next system must recognize the same news twice", vi: "Vì sao hệ thống tiếp theo phải nhận ra cùng một tin hai lần" },
     ],
     problem: {
       title: t("Saved, then the machine stops", "Đã lưu, rồi máy dừng"),
-      body: t("The payment is saved. The news to the next system never leaves. Watch the request stop after the save.", "Lần trả đã được lưu. Tin gửi hệ thống tiếp theo không đi. Xem yêu cầu dừng sau lần lưu."),
+      body: t("The payment is saved. Then the machine stops. The news to the next system never leaves. The books say the payment happened. The next system never hears about it. Watch the request stop after the save.", "Lần trả đã được lưu. Rồi máy dừng. Tin gửi hệ thống tiếp theo không đi. Sổ nói lần trả đã xảy ra. Hệ thống tiếp theo không nghe thấy. Xem yêu cầu dừng sau lần lưu."),
       change: t("The save survives. The outgoing news does not.", "Lần lưu còn. Tin gửi đi thì không."),
     },
     predict: {
@@ -645,11 +679,13 @@ LESSONS.push(
   }),
   storyLesson("07-bank-psp", "ch07-bank-timeout", {
     learns: [
-      { id: "core", en: "No answer from the bank means unknown, not declined", vi: "Ngân hàng không trả lời nghĩa là chưa biết, không phải bị từ chối" },
+      { id: "core", en: "Why no answer from the bank means unknown, not declined", vi: "Vì sao ngân hàng không trả lời nghĩa là chưa biết, không phải bị từ chối" },
+      { id: "ask", en: "How asking the bank gets a payment out of unknown", vi: "Hỏi lại ngân hàng đưa lần trả ra khỏi trạng thái chưa biết như thế nào" },
+      { id: "dup", en: "Why duplicate bank news must not take the money twice", vi: "Vì sao tin ngân hàng trùng không được lấy tiền hai lần" },
     ],
     problem: {
       title: t("The bank goes quiet", "Ngân hàng im lặng"),
-      body: t("The customer pays. The bank may already have taken the money, but the answer never comes back in time. Watch the request wait, then give up.", "Khách trả tiền. Ngân hàng có thể đã lấy tiền, nhưng câu trả lời không về kịp. Xem yêu cầu chờ, rồi bỏ cuộc."),
+      body: t("The customer pays 2,500. The app server asks Acme Bank, then waits. The bank may already have taken the money, but the answer never comes back in time. Watch the request wait, then give up. After that, look at the money board: the customer may already be poorer, and the shop may already be richer.", "Khách trả 2.500. Máy chủ ứng dụng hỏi Acme Bank, rồi chờ. Ngân hàng có thể đã lấy tiền, nhưng câu trả lời không về kịp. Xem yêu cầu chờ, rồi bỏ cuộc. Sau đó nhìn bảng tiền: khách có thể đã ít tiền hơn, cửa hàng có thể đã nhiều tiền hơn."),
       change: t("The bank is on the path. Silence is not a no.", "Ngân hàng nằm trên đường đi. Im lặng không phải là không."),
     },
     predict: {
@@ -684,7 +720,9 @@ LESSONS.push(
   }),
   storyLesson("08-reconciliation", undefined, {
     learns: [
-      { id: "core", en: "A silent checker does not make the books correct", vi: "Bộ kiểm im lặng không làm sổ đúng" },
+      { id: "core", en: "Why a silent checker does not make the books correct", vi: "Vì sao bộ kiểm im lặng không làm sổ đúng" },
+      { id: "compare", en: "How to read a ledger amount next to a bank statement", vi: "Đọc số trên sổ cạnh số trên sao kê như thế nào" },
+      { id: "find", en: "When a double charge is found if nobody compares the books", vi: "Khi nào phát hiện trừ hai lần nếu không ai so sổ" },
     ],
     problem: {
       title: t("Nobody compared the books", "Không ai so sổ"),
@@ -723,7 +761,9 @@ LESSONS.push(
   }),
   storyLesson("09-settlement", "ch09-settlement", {
     learns: [
-      { id: "core", en: "Fees change what the shop actually receives", vi: "Phí làm đổi số tiền cửa hàng thật sự nhận" },
+      { id: "core", en: "Why fees change what the shop actually receives", vi: "Vì sao phí làm đổi số tiền cửa hàng thật sự nhận" },
+      { id: "once", en: "Why a fee must be written once", vi: "Vì sao phí phải được ghi một lần" },
+      { id: "refund", en: "Why a partial refund does not automatically return the fee", vi: "Vì sao hoàn một phần không tự trả lại khoản phí" },
     ],
     problem: {
       title: t("The shop does not keep the full payment", "Cửa hàng không giữ đủ lần trả"),
@@ -762,11 +802,13 @@ LESSONS.push(
   }),
   storyLesson("10-fraud", "ch10-fraud", {
     learns: [
-      { id: "core", en: "Many small charges can still be an attack", vi: "Nhiều khoản nhỏ vẫn có thể là tấn công" },
+      { id: "core", en: "Why many small charges can still be an attack", vi: "Vì sao nhiều khoản nhỏ vẫn có thể là tấn công" },
+      { id: "count", en: "Why an amount cap is not enough without a burst count", vi: "Vì sao hạn mức số tiền chưa đủ nếu không đếm chuỗi" },
+      { id: "cost", en: "The cost of tightening a fraud rule too far", vi: "Cái giá khi siết luật gian lận quá tay" },
     ],
     problem: {
       title: t("A burst of small charges", "Một chuỗi khoản nhỏ"),
-      body: t("Each charge sits under the amount cap. Together they are a stolen-card test. Watch the requests hit the risk check.", "Mỗi khoản nằm dưới hạn mức. Cùng nhau chúng là lần thử thẻ gian. Xem các yêu cầu đi vào bộ kiểm rủi ro."),
+      body: t("A stolen card is tested with many small charges. Each one sits under the amount cap, so each one looks ordinary. Together they are a burst. One tester can send many charges. Watch the packets arrive at the risk check and the app server.", "Thẻ gian được thử bằng nhiều khoản nhỏ. Mỗi khoản nằm dưới hạn mức, nên từng khoản trông bình thường. Cùng nhau chúng thành một chuỗi. Một người thử có thể gửi nhiều khoản. Xem các gói tin tới bộ kiểm rủi ro và máy chủ ứng dụng."),
       change: t("Follow the burst from the card tester to the risk check.", "Theo chuỗi từ người thử thẻ tới bộ kiểm rủi ro."),
     },
     predict: {
@@ -801,16 +843,18 @@ LESSONS.push(
   }),
   storyLesson("11-compliance", undefined, {
     learns: [
-      { id: "core", en: "A card number on your server pulls that server into scope", vi: "Số thẻ vào máy chủ thì máy chủ đó bị kéo vào phạm vi kiểm soát" },
+      { id: "core", en: "Why a card number on your server pulls that server into scope", vi: "Vì sao số thẻ vào máy chủ thì máy chủ đó bị kéo vào phạm vi kiểm soát" },
+      { id: "token", en: "How swapping the card number for a token changes the request", vi: "Đổi số thẻ thành mã thay thế làm yêu cầu đổi hình thế nào" },
+      { id: "logs", en: "Why a log line can bring card data back into scope", vi: "Vì sao một dòng nhật ký có thể đưa dữ liệu thẻ trở lại phạm vi" },
     ],
     problem: {
       title: t("One card-number field", "Một ô số thẻ"),
-      body: t("The browser sends a card number. If your API sees it, your API is in scope. Watch the request path.", "Trình duyệt gửi số thẻ. Nếu API của bạn nhìn thấy, API đó bị kéo vào phạm vi. Xem đường đi của yêu cầu."),
-      change: t("Follow the card number from the browser toward the API.", "Theo số thẻ từ trình duyệt tới API."),
+      body: t("The browser sends a card number. If your app server sees it, that server is in scope. Watch the request path.", "Trình duyệt gửi số thẻ. Nếu máy chủ ứng dụng của bạn nhìn thấy, máy chủ đó bị kéo vào phạm vi. Xem đường đi của yêu cầu."),
+      change: t("Follow the card number from the browser toward the app server.", "Theo số thẻ từ trình duyệt tới máy chủ ứng dụng."),
     },
     predict: {
       kind: "predict",
-      prompt: t("If the API never sees the card number, is the API still in the card-data scope?", "Nếu API không bao giờ thấy số thẻ, API còn nằm trong phạm vi dữ liệu thẻ không?"),
+      prompt: t("If the app server never sees the card number, is that server still in the card-data scope?", "Nếu máy chủ ứng dụng không bao giờ thấy số thẻ, máy chủ đó còn nằm trong phạm vi dữ liệu thẻ không?"),
       options: [
         { id: "yes", text: t("Yes, every payment server is in scope", "Có, mọi máy chủ thanh toán đều trong phạm vi"), correct: false, feedback: t("Scope follows the card data.", "Phạm vi đi theo dữ liệu thẻ.") },
         { id: "no", text: t("No — scope follows what the server can see", "Không — phạm vi đi theo thứ máy chủ nhìn thấy"), correct: true, feedback: t("Keep the card number off your server.", "Giữ số thẻ khỏi máy chủ của bạn.") },
@@ -825,8 +869,8 @@ LESSONS.push(
     ),
     fix: {
       title: t("Swap the card number for a token", "Đổi số thẻ thành mã thay thế"),
-      body: t("The tokenizer sees the card. The API only sees a token. Watch the request change shape.", "Bộ đổi mã nhìn thấy thẻ. API chỉ thấy mã thay thế. Xem yêu cầu đổi hình."),
-      change: t("The card number stops before the API.", "Số thẻ dừng lại trước API."),
+      body: t("The tokenizer sees the card. The app server only sees a token. Watch the request change shape.", "Bộ đổi mã nhìn thấy thẻ. Máy chủ ứng dụng chỉ thấy mã thay thế. Xem yêu cầu đổi hình."),
+      change: t("The card number stops before the app server.", "Số thẻ dừng lại trước máy chủ ứng dụng."),
     },
     whatIf: why(
       t("Is logging the request body safe after the swap?", "Ghi nhật ký nội dung yêu cầu sau khi đổi mã có an toàn không?"),
@@ -840,11 +884,13 @@ LESSONS.push(
   }),
   storyLesson("12-chaos", "ch12-chaos", {
     learns: [
-      { id: "core", en: "Retries and bank messages together can charge twice", vi: "Gửi lại và tin ngân hàng cùng lúc có thể trừ hai lần" },
+      { id: "core", en: "Why retries and bank messages together can charge twice", vi: "Vì sao gửi lại và tin ngân hàng cùng lúc có thể trừ hai lần" },
+      { id: "min", en: "The smallest set of protections for those two faults", vi: "Tập bảo vệ nhỏ nhất cho hai lỗi đó" },
+      { id: "outbox", en: "Why a crash after save still needs the news to survive", vi: "Vì sao máy dừng sau khi lưu vẫn cần tin phải còn" },
     ],
     problem: {
       title: t("Retries and bank news together", "Gửi lại và tin ngân hàng cùng lúc"),
-      body: t("Each problem alone is familiar. Together they can charge twice. Watch the requests and the money board.", "Từng lỗi riêng thì quen. Cùng lúc thì có thể trừ hai lần. Xem các yêu cầu và bảng tiền."),
+      body: t("The customer starts with 30,000. Retries arrive, and bank news arrives, sometimes together. Each problem alone is familiar. Together they can charge twice. One customer can send many retries. Watch the packets, then look at the money board before and after.", "Khách bắt đầu với 30.000. Lần gửi lại tới, tin ngân hàng cũng tới, đôi khi cùng lúc. Từng lỗi riêng thì quen. Cùng lúc thì có thể trừ hai lần. Một khách có thể gửi nhiều lần lại. Xem các gói tin, rồi nhìn bảng tiền trước và sau."),
       change: t("Follow retries and bank news into the same payment.", "Theo lần gửi lại và tin ngân hàng vào cùng một lần trả."),
     },
     predict: {
@@ -888,7 +934,13 @@ function addTermStep(
   const lesson = LESSONS.find((item) => item.slug === slug);
   if (!lesson || lesson.steps.some((item) => item.id === step.id)) return;
   lesson.terms = [...(lesson.terms ?? []), { id: term.id, name: term.name, def: term.def }];
-  lesson.learns = [...lesson.learns, { id: term.id, text: term.name }];
+  lesson.learns = [
+    ...lesson.learns,
+    {
+      id: term.id,
+      text: t(`What ${term.name.en} is, and why this chapter needs it`, `${term.name.vi} là gì, và vì sao chương này cần nó`),
+    },
+  ];
   const at = lesson.steps.findIndex((item) => item.id === afterId);
   if (at < 0) return;
   lesson.steps.splice(at + 1, 0, {

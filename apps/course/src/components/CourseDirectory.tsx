@@ -42,12 +42,14 @@ export function CourseDirectory({
                 className={active ? "active" : ""}
                 onClick={onNavigate}
               >
-                <span>
-                  {chapter.navLabel} · {chapter.title}
+                <span className="course-dir-row">
+                  <span>
+                    {chapter.navLabel} · {chapter.title}
+                  </span>
+                  <small>
+                    {progress}/{steps.length}
+                  </small>
                 </span>
-                <small>
-                  {progress}/{steps.length}
-                </small>
               </NavLink>
               {active && steps.length > 0 && (
                 <ol className="course-dir-steps">
@@ -58,7 +60,10 @@ export function CourseDirectory({
                         className={index + 1 === currentStep ? "active" : ""}
                         onClick={onNavigate}
                       >
-                        {item.title[locale]}
+                        <span className="course-dir-step">
+                          <span aria-hidden="true">{index + 1 < currentStep || done ? "▣" : "▢"}</span>
+                          {item.title[locale]}
+                        </span>
                       </NavLink>
                     </li>
                   ))}

@@ -9,6 +9,11 @@ describe("lesson content", () => {
     for (const lesson of LESSONS) {
       const questions = lesson.steps.filter((s) => s.question);
       expect(questions.length).toBeGreaterThanOrEqual(3);
+      expect(lesson.learns.length).toBeGreaterThanOrEqual(3);
+      for (const item of lesson.learns) {
+        expect(item.text.vi.length).toBeGreaterThan(12);
+        expect(item.text.en.length).toBeGreaterThan(12);
+      }
       for (const step of lesson.steps) {
         expect(step.title.en.length).toBeGreaterThan(0);
         expect(step.title.vi.length).toBeGreaterThan(0);

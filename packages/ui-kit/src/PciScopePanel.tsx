@@ -15,7 +15,7 @@ export function PciScopePanel({ elements, inScope, notes, onToggle }: PciScopePa
       <p style={{ fontSize: "0.875rem", marginTop: 0 }}>
         Scope:{" "}
         <strong style={{ color: inScope ? "var(--psi-fail)" : "var(--psi-ok)" }}>
-          {inScope ? "PAN flows through your API" : "Token-only path"}
+          {inScope ? "PAN flows through your app server" : "Token-only path"}
         </strong>
       </p>
       <p style={{ fontSize: "0.8125rem", color: "var(--psi-muted)" }}>{notes}</p>

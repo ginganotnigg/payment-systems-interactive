@@ -135,10 +135,10 @@ const WORKFLOWS: Record<string, ScenarioTrace> = {
     frame(1, "client", "tokenizer", "Browser sends the card number to the tokenizer.", "Trình duyệt gửi số thẻ tới bộ đổi thẻ.", {
       panSeenByApi: 1,
     }),
-    frame(2, "tokenizer", "api", "API receives a token, not the card number.", "API nhận một mã thay thế, không nhận số thẻ.", {
+    frame(2, "tokenizer", "api", "The app server receives a token, not the card number.", "Máy chủ ứng dụng nhận một mã thay thế, không nhận số thẻ.", {
       panSeenByApi: 0,
     }),
-    frame(3, "api", "ledger", "API stores the payment with the token.", "API lưu lần trả bằng mã thay thế.", {
+    frame(3, "api", "ledger", "The app server stores the payment with the token.", "Máy chủ ứng dụng lưu lần trả bằng mã thay thế.", {
       panSeenByApi: 0,
     }),
   ]),

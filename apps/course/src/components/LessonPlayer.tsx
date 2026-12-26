@@ -128,8 +128,7 @@ export function LessonPlayer() {
         const i = trace.frames.findIndex((f) => f.seq === s);
         const next = trace.frames[i + 1];
         if (!next) {
-          setPlaying(false);
-          return s;
+          return trace.frames[0]?.seq ?? s;
         }
         return next.seq;
       });
@@ -301,7 +300,7 @@ export function LessonPlayer() {
                 onSeq={setSeq}
                 onPlaying={setPlaying}
                 labels={{
-                  play: locale === "vi" ? "Chạy" : "Play",
+                  play: locale === "vi" ? "Phát lại" : "Replay",
                   pause: locale === "vi" ? "Tạm dừng" : "Pause",
                   step: locale === "vi" ? "Bước" : "Step",
                 }}
@@ -401,7 +400,10 @@ export function LessonPlayer() {
                   .some((s) => s.learns?.includes(item.id));
                 return (
                   <li key={item.id} className={done ? "done" : ""}>
-                    {done ? "✓" : "○"} {item.text[locale]}
+                    <span className="lesson-learn-box" aria-hidden="true">
+                      {done ? "✓" : ""}
+                    </span>
+                    {item.text[locale]}
                   </li>
                 );
               })}

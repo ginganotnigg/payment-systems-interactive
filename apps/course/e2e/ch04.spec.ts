@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("ch04 predict waits, then the compare step shows both diagrams", async ({ page }) => {
   await page.goto("/en/chapters/04-idempotency/2");
   await expect(page.getByRole("heading", { name: "The response never arrives" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Play" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Replay" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "3" }).click();
   await expect(page.getByText("Debits:")).toBeVisible();
@@ -34,7 +34,7 @@ test("ch00 hides the ledger and shows the course directory", async ({ page }) =>
   await expect(page.getByLabel("System diagram").getByText("Sổ cái")).toBeVisible();
   await expect(page.getByText("Đã thay đổi")).toBeVisible();
   await page.goto("/vi/chapters/01-money/1");
-  await expect(page.getByRole("button", { name: "Chạy" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Phát lại|Tạm dừng/ })).toBeVisible();
   await expect(page.getByText("Tiền trước và sau yêu cầu")).toBeVisible();
 });
 

@@ -20,7 +20,7 @@ const L = (en: string, vi: string) => ({ en, vi });
 export const STATIC_TOPOLOGY: Record<string, Topology> = {
   "01-money": {
     nodes: [
-      { id: "client", label: L("Amount", "Số tiền"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
+      { id: "client", label: L("Amount", "Số tiền"), kind: "store", pos: [0, 1], posMobile: [0, 0] },
       { id: "api", label: L("Splitter", "Bộ chia"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
       { id: "wallet", label: L("Shares", "Các phần"), kind: "store", pos: [2, 1], posMobile: [0, 2] },
     ],
@@ -32,7 +32,7 @@ export const STATIC_TOPOLOGY: Record<string, Topology> = {
   "02-ledger": {
     nodes: [
       { id: "client", label: L("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
-      { id: "api", label: L("API", "API"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "api", label: L("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
       { id: "ledger", label: L("Ledger", "Sổ cái"), kind: "store", pos: [2, 0], posMobile: [0, 2] },
       { id: "wallet", label: L("Balance store", "Kho số dư"), kind: "store", pos: [2, 2], posMobile: [0, 3] },
     ],
@@ -45,9 +45,9 @@ export const STATIC_TOPOLOGY: Record<string, Topology> = {
   "03-lifecycle": {
     nodes: [
       { id: "client", label: L("Customer", "Khách"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
-      { id: "api", label: L("Hold", "Giữ tiền"), kind: "service", pos: [1, 0], posMobile: [0, 1] },
-      { id: "bank", label: L("Take", "Lấy tiền"), kind: "service", pos: [1, 2], posMobile: [0, 2] },
-      { id: "ledger", label: L("Settle", "Tất toán"), kind: "store", pos: [2, 1], posMobile: [0, 3] },
+      { id: "api", label: L("App server", "Máy chủ ứng dụng"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
+      { id: "bank", label: L("Acme Bank server", "Máy chủ Acme Bank"), kind: "external", pos: [2, 1], posMobile: [0, 2] },
+      { id: "ledger", label: L("Ledger", "Sổ cái"), kind: "store", pos: [2, 0], posMobile: [0, 3] },
     ],
     edges: [
       { id: "a", from: "client", to: "api" },
@@ -70,7 +70,7 @@ export const STATIC_TOPOLOGY: Record<string, Topology> = {
     nodes: [
       { id: "client", label: L("Browser", "Trình duyệt"), kind: "actor", pos: [0, 1], posMobile: [0, 0] },
       { id: "tokenizer", label: L("Card swap", "Đổi thẻ"), kind: "service", pos: [1, 1], posMobile: [0, 1] },
-      { id: "api", label: L("API", "API"), kind: "service", pos: [2, 1], posMobile: [0, 2] },
+      { id: "api", label: L("App server", "Máy chủ ứng dụng"), kind: "service", pos: [2, 1], posMobile: [0, 2] },
       { id: "ledger", label: L("Database", "Kho dữ liệu"), kind: "store", pos: [2, 0], posMobile: [0, 3] },
     ],
     edges: [
