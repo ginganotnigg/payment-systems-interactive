@@ -216,6 +216,13 @@ export function LessonPlayer() {
   const maxSeq = trace?.frames[trace.frames.length - 1]?.seq ?? 0;
   const labels = Object.fromEntries((scenario?.invariants ?? []).map((inv) => [inv.id, inv.label[locale]]));
   const introduced = (lesson.terms ?? []).filter((term) => current.introduce?.includes(term.id));
+  const orderedLearns = [...lesson.learns].sort((a, b) => {
+    const firstStep = (id: string) => {
+      const at = lesson.steps.findIndex((step) => step.learns?.includes(id));
+      return at < 0 ? lesson.steps.length : at;
+    };
+    return firstStep(a.id) - firstStep(b.id);
+  });
   const changeText =
     current.change?.[locale] ??
     (added.length > 0
@@ -235,96 +242,6 @@ export function LessonPlayer() {
       </header>
 
       <div className="lesson-grid">
-        <aside className="lesson-rail">
-          <div className="lesson-card">
-            <div className="lesson-tag">{TAG[current.tag][locale]}</div>
-            <h2>{current.title[locale]}</h2>
-            <p>{current.body[locale]}</p>
-            {introduced.map((term) => (
-              <p key={term.id} className="lesson-term">
-                <strong>{term.name[locale]}.</strong> {term.def[locale]}
-              </p>
-            ))}
-            {current.keyIdea && (
-              <p className="lesson-idea">
-                <strong>{locale === "vi" ? "Ý chính" : "Key idea"}:</strong> {current.keyIdea[locale]}
-              </p>
-            )}
-            {current.question && (
-              <QuestionCard
-                key={stepKey}
-                kind={current.question.kind}
-                prompt={current.question.prompt[locale]}
-                options={(current.question.options ?? []).map((o) => ({
-                  id: o.id,
-                  text: o.text[locale],
-                  correct: o.correct,
-                  feedback: o.feedback[locale],
-                }))}
-                choices={(current.question.choices ?? []).map((c) => ({ id: c.id, text: c.text[locale] }))}
-                answer={current.question.answer}
-                items={(current.question.items ?? []).map((item) => item[locale])}
-                feedback={current.question.feedback?.[locale]}
-                skipLabel={locale === "vi" ? "Bỏ qua" : "Skip"}
-                seeLabel={locale === "vi" ? "Xem trên sơ đồ" : "See on diagram"}
-                submitLabel={locale === "vi" ? "Kiểm tra" : "Check"}
-                correctLabel={locale === "vi" ? "Đúng." : "Correct."}
-                wrongLabel={locale === "vi" ? "Chưa đúng." : "Not yet."}
-                onSee={() => trace?.firstViolation && setSeq(trace.firstViolation.seq)}
-                onResolved={(result) => {
-                  record(`${slug}:${current.id}`, result);
-                  if (current.question?.kind === "predict" && !result.skipped) {
-                    setPredictDone(stepKey);
-                    if (current.sim?.autoplay !== false) setPlaying(true);
-                  }
-                }}
-              />
-            )}
-            <div className="lesson-nav">
-              <button type="button" className="psi-btn" disabled={index === 0} onClick={() => go(index - 1)}>
-                {locale === "vi" ? "Quay lại" : "Back"}
-              </button>
-              <button
-                type="button"
-                className="psi-btn psi-btn-primary"
-                disabled={index >= lesson.steps.length - 1}
-                onClick={() => go(index + 1)}
-              >
-                {locale === "vi" ? "Tiếp" : "Next"}
-              </button>
-            </div>
-          </div>
-          <section className="lesson-learns-panel">
-            <h3>{locale === "vi" ? "Bạn sẽ học" : "You will learn"}</h3>
-            <ul className="lesson-learns">
-              {lesson.learns.map((item) => {
-                const done = lesson.steps
-                  .slice(0, index + 1)
-                  .some((s) => s.learns?.includes(item.id));
-                return (
-                  <li key={item.id} className={done ? "done" : ""}>
-                    <span className="lesson-learn-box" aria-hidden="true">
-                      {done ? (
-                        <svg viewBox="0 0 16 16" width="12" height="12">
-                          <path
-                            d="M3.5 8.2 6.4 11l6.1-6.4"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      ) : null}
-                    </span>
-                    <span>{item.text[locale]}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </aside>
-
         <section className="lesson-stage">
           {trace && scenario && (
             <InvariantHUD
@@ -421,6 +338,96 @@ export function LessonPlayer() {
             ))}
           </ol>
         </section>
+
+        <aside className="lesson-rail">
+          <div className="lesson-card">
+            <div className="lesson-tag">{TAG[current.tag][locale]}</div>
+            <h2>{current.title[locale]}</h2>
+            <p>{current.body[locale]}</p>
+            {introduced.map((term) => (
+              <p key={term.id} className="lesson-term">
+                <strong>{term.name[locale]}.</strong> {term.def[locale]}
+              </p>
+            ))}
+            {current.keyIdea && (
+              <p className="lesson-idea">
+                <strong>{locale === "vi" ? "Ý chính" : "Key idea"}:</strong> {current.keyIdea[locale]}
+              </p>
+            )}
+            {current.question && (
+              <QuestionCard
+                key={stepKey}
+                kind={current.question.kind}
+                prompt={current.question.prompt[locale]}
+                options={(current.question.options ?? []).map((o) => ({
+                  id: o.id,
+                  text: o.text[locale],
+                  correct: o.correct,
+                  feedback: o.feedback[locale],
+                }))}
+                choices={(current.question.choices ?? []).map((c) => ({ id: c.id, text: c.text[locale] }))}
+                answer={current.question.answer}
+                items={(current.question.items ?? []).map((item) => item[locale])}
+                feedback={current.question.feedback?.[locale]}
+                skipLabel={locale === "vi" ? "Bỏ qua" : "Skip"}
+                seeLabel={locale === "vi" ? "Xem trên sơ đồ" : "See on diagram"}
+                submitLabel={locale === "vi" ? "Kiểm tra" : "Check"}
+                correctLabel={locale === "vi" ? "Đúng." : "Correct."}
+                wrongLabel={locale === "vi" ? "Chưa đúng." : "Not yet."}
+                onSee={() => trace?.firstViolation && setSeq(trace.firstViolation.seq)}
+                onResolved={(result) => {
+                  record(`${slug}:${current.id}`, result);
+                  if (current.question?.kind === "predict" && !result.skipped) {
+                    setPredictDone(stepKey);
+                    if (current.sim?.autoplay !== false) setPlaying(true);
+                  }
+                }}
+              />
+            )}
+            <div className="lesson-nav">
+              <button type="button" className="psi-btn" disabled={index === 0} onClick={() => go(index - 1)}>
+                {locale === "vi" ? "Quay lại" : "Back"}
+              </button>
+              <button
+                type="button"
+                className="psi-btn psi-btn-primary"
+                disabled={index >= lesson.steps.length - 1}
+                onClick={() => go(index + 1)}
+              >
+                {locale === "vi" ? "Tiếp" : "Next"}
+              </button>
+            </div>
+          </div>
+          <section className="lesson-learns-panel">
+            <h3>{locale === "vi" ? "Bạn sẽ học" : "You will learn"}</h3>
+            <ul className="lesson-learns">
+              {orderedLearns.map((item) => {
+                const done = lesson.steps
+                  .slice(0, index + 1)
+                  .some((s) => s.learns?.includes(item.id));
+                return (
+                  <li key={item.id} className={done ? "done" : ""}>
+                    <span className="lesson-learn-box" aria-hidden="true">
+                      {done ? (
+                        <svg viewBox="0 0 16 16" width="12" height="12">
+                          <path
+                            d="M3.5 8.2 6.4 11l6.1-6.4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      ) : null}
+                    </span>
+                    <span>{item.text[locale]}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </aside>
       </div>
     </div>
   );

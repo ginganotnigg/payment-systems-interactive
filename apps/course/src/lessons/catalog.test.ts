@@ -42,6 +42,17 @@ describe("lesson content", () => {
     }
   });
 
+  it("lists learning goals in the order the steps first teach them", () => {
+    for (const lesson of LESSONS) {
+      const first = lesson.learns.map((item) => {
+        const at = lesson.steps.findIndex((step) => step.learns?.includes(item.id));
+        return at < 0 ? lesson.steps.length : at;
+      });
+      const ordered = [...first].sort((a, b) => a - b);
+      expect(first).toEqual(ordered);
+    }
+  });
+
   it("introduces the ledger in chapter 1, not chapter 0", () => {
     const ch00 = getScenario("ch00-naive-transfer");
     expect(ch00.topology.nodes.some((n) => n.id === "ledger" || n.label.vi === "Sổ cái")).toBe(false);

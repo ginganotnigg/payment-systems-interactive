@@ -19,8 +19,8 @@ export const LESSONS: Lesson[] = [
     scenario: "ch00-naive-transfer",
     minutes: 8,
     learns: [
-      { id: "store", text: t("What a balance box keeps, and what it forgets", "Ô số dư giữ gì, và quên gì") },
       { id: "crash", text: t("Why a crash between take and give can make money vanish", "Vì sao máy dừng giữa lúc trừ và lúc cộng có thể làm tiền biến mất") },
+      { id: "store", text: t("What a balance box keeps, and what it forgets", "Ô số dư giữ gì, và quên gì") },
       { id: "gap", text: t("Why two separate writes are the hole the next chapter closes", "Vì sao hai lần ghi tách rời là lỗ hổng chương sau sẽ bịt") },
     ],
     terms: [
@@ -1209,15 +1209,18 @@ function addTermStep(
   const lesson = LESSONS.find((item) => item.slug === slug);
   if (!lesson || lesson.steps.some((item) => item.id === step.id)) return;
   lesson.terms = [...(lesson.terms ?? []), { id: term.id, name: term.name, def: term.def }];
-  lesson.learns = [
-    ...lesson.learns,
-    {
-      id: term.id,
-      text: t(`What ${term.name.en} is, and why this chapter needs it`, `${term.name.vi} là gì, và vì sao chương này cần nó`),
-    },
-  ];
   const at = lesson.steps.findIndex((item) => item.id === afterId);
   if (at < 0) return;
+  const taught = new Set(lesson.steps.slice(0, at + 1).flatMap((item) => item.learns ?? []));
+  const insertAt = lesson.learns.findIndex((item) => !taught.has(item.id));
+  const termLearn = {
+    id: term.id,
+    text: t(`What ${term.name.en} is, and why this chapter needs it`, `${term.name.vi} là gì, và vì sao chương này cần nó`),
+  };
+  lesson.learns =
+    insertAt < 0
+      ? [...lesson.learns, termLearn]
+      : [...lesson.learns.slice(0, insertAt), termLearn, ...lesson.learns.slice(insertAt)];
   lesson.steps.splice(at + 1, 0, {
     id: step.id,
     tag: "question",
