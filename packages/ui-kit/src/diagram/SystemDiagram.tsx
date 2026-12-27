@@ -41,7 +41,7 @@ function nodeMoney(id: NodeId, balances: Record<string, number> | undefined, loc
   const shop = balances.merchant;
   if (id === "client" && balances.amount !== undefined) return money(balances.amount, locale);
   if (id === "client" && customer !== undefined) {
-    return `${locale === "vi" ? "Khách" : "Customer"} ${money(customer, locale)}`;
+    return money(customer, locale);
   }
   if (id === "wallet") {
     if (balances.shares !== undefined) return `${locale === "vi" ? "Tổng" : "Total"} ${money(balances.shares, locale)}`;
@@ -73,8 +73,9 @@ function clientPeople(nodeId: string): number {
   return 6;
 }
 
-function visualNodeId(id: string | undefined): string | undefined {
+function visualNodeId(id: string | undefined, visibleIds?: string[]): string | undefined {
   if (id === "worker-a" || id === "worker-b") return "client";
+  if (id === "webhook" && visibleIds && !visibleIds.includes("webhook")) return "api";
   return id;
 }
 
@@ -136,7 +137,7 @@ function Building({
   added: boolean;
 }) {
   const face = FACE[kind] ?? FACE.service;
-  const stroke = broken ? "#ef6b6b" : added ? "#6eb6ff" : "#d7e3f4";
+  const stroke = broken ? "#e08a72" : added ? "#e0b15a" : "#f3eadc";
   if (kind === "store") {
     return (
       <g transform={`translate(${x} ${y})`}>
@@ -166,6 +167,34 @@ function packetColor(flow: string | undefined): string {
   return "#f0c36a";
 }
 
+function pillWidth(text: string, fontSize: number): number {
+  return Math.max(34, Math.ceil(text.length * fontSize * 0.62) + 16);
+}
+
+function Pill({
+  x,
+  y,
+  text,
+  kind,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  kind: "name" | "role" | "money" | "status" | "new";
+}) {
+  const fontSize = kind === "name" ? 11 : 10;
+  const width = pillWidth(text, fontSize);
+  const height = 18;
+  return (
+    <g className={`psi-pill psi-pill-${kind}`}>
+      <rect x={x - width / 2} y={y} width={width} height={height} rx={9} />
+      <text x={x} y={y + 13} textAnchor="middle" fontSize={fontSize}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
 export function SystemDiagram({
   topology,
   guards,
@@ -192,14 +221,14 @@ export function SystemDiagram({
   const frame = trace?.frames.find((f) => f.seq === seq) ?? trace?.frames[trace.frames.length - 1];
   const broken = Boolean(trace?.firstViolation && frame && frame.seq >= trace.firstViolation.seq);
   const placed = visible.map((node) => place(node.id));
-  const minX = Math.min(0, ...placed.map((p) => p.x - 90));
-  const minY = Math.min(0, ...placed.map((p) => p.y - 70));
-  const maxX = Math.max(mobile ? 340 : 700, ...placed.map((p) => p.x + 110));
-  const maxY = Math.max(mobile ? 420 : 360, ...placed.map((p) => p.y + 130));
+  const minX = Math.min(0, ...placed.map((p) => p.x - 110));
+  const minY = Math.min(0, ...placed.map((p) => p.y - 78));
+  const maxX = Math.max(mobile ? 340 : 740, ...placed.map((p) => p.x + 130));
+  const maxY = Math.max(mobile ? 460 : 400, ...placed.map((p) => p.y + 168));
   const viewWidth = maxX - minX;
   const viewHeight = maxY - minY;
-  const fromId = visualNodeId(frame?.event.from);
-  const toId = visualNodeId(frame?.event.to);
+  const fromId = visualNodeId(frame?.event.from, visibleIds);
+  const toId = visualNodeId(frame?.event.to, visibleIds);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -207,12 +236,13 @@ export function SystemDiagram({
       setTravel(1);
       return;
     }
+    setTravel(0);
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const cycle = ((now - start) / 1400) % 1;
-      setTravel(cycle);
-      raf = requestAnimationFrame(tick);
+      const next = Math.min(1, (now - start) / 700);
+      setTravel(next);
+      if (next < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -234,13 +264,7 @@ export function SystemDiagram({
         role="img"
         aria-label="System diagram"
       >
-        <defs>
-          <pattern id="psi-iso-grid" width="40" height="22" patternUnits="userSpaceOnUse">
-            <path d="M20 0 L40 11 L20 22 L0 11 Z" fill="none" stroke="#2a241c" strokeWidth="0.9" />
-          </pattern>
-        </defs>
         <rect x={minX} y={minY} width={viewWidth} height={viewHeight} fill="#16120e" />
-        <rect x={minX} y={minY} width={viewWidth} height={viewHeight} fill="url(#psi-iso-grid)" opacity={0.85} />
         {topology.zones?.map((zone) => (
           <text key={zone.id} x={minX + 16} y={minY + 22} className="psi-diagram-zone">
             {zone.label[locale]}
@@ -251,7 +275,8 @@ export function SystemDiagram({
           .map((edge) => {
             const a = place(edge.from);
             const b = place(edge.to);
-            const active = fromId === edge.from && toId === edge.to;
+            const active =
+              (fromId === edge.from && toId === edge.to) || (fromId === edge.to && toId === edge.from);
             return (
               <line
                 key={edge.id}
@@ -273,7 +298,14 @@ export function SystemDiagram({
           const role = nodeRole(node);
           const roleText = ROLE[role][locale];
           const showRole = role !== "extra" && roleText !== node.label[locale];
-          const labelY = p.y + (people > 0 ? 52 : 74);
+          const labelY = p.y + (people > 0 ? 50 : 68);
+          const pills: Array<{ text: string; kind: "name" | "role" | "money" | "status" | "new" }> = [
+            { text: node.label[locale], kind: "name" },
+          ];
+          if (showRole) pills.push({ text: roleText, kind: "role" });
+          if (amount) pills.push({ text: amount, kind: "money" });
+          if (hot) pills.push({ text: locale === "vi" ? "Đang lệch" : "Broken", kind: "status" });
+          if (isNew) pills.push({ text: locale === "vi" ? "mới" : "new", kind: "new" });
           return (
             <g
               key={node.id}
@@ -304,24 +336,9 @@ export function SystemDiagram({
               ) : (
                 <Building x={p.x} y={p.y} kind={node.kind} broken={Boolean(hot)} added={Boolean(isNew)} />
               )}
-              {isNew && (
-                <text x={p.x} y={p.y - 40} textAnchor="middle" className="psi-node-badge">
-                  {locale === "vi" ? "mới" : "new"}
-                </text>
-              )}
-              <text x={p.x} y={labelY} textAnchor="middle">
-                {node.label[locale]}
-              </text>
-              {amount && (
-                <text x={p.x} y={labelY + 14} textAnchor="middle" className="psi-node-money">
-                  {amount}
-                </text>
-              )}
-              {(hot || showRole) && (
-                <text x={p.x} y={labelY + (amount ? 28 : 14)} textAnchor="middle" className="psi-node-kind">
-                  {hot ? (locale === "vi" ? "Đang lệch" : "Broken") : roleText}
-                </text>
-              )}
+              {pills.map((pill, index) => (
+                <Pill key={`${pill.kind}-${pill.text}`} x={p.x} y={labelY + index * 22} text={pill.text} kind={pill.kind} />
+              ))}
             </g>
           );
         })}

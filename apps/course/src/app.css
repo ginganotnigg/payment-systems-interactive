@@ -4,12 +4,24 @@
   box-sizing: border-box;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 body {
   margin: 0;
   font-family: var(--psi-font);
-  background: var(--psi-bg);
+  font-size: 14.5px;
+  background:
+    radial-gradient(1100px 520px at 8% -8%, #3a2a1c 0%, transparent 58%),
+    radial-gradient(900px 480px at 100% 0%, #1d2c24 0%, transparent 52%),
+    var(--psi-bg);
   color: var(--psi-text);
-  line-height: 1.55;
+  line-height: 1.7;
+  letter-spacing: -0.015em;
 }
 
 a {
@@ -32,6 +44,7 @@ a {
   align-items: center;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--psi-border);
+  background: color-mix(in srgb, var(--psi-bg) 82%, transparent);
 }
 
 .app-top-actions {
@@ -43,10 +56,11 @@ a {
 .course-dir-toggle {
   display: none;
   border: 1px solid var(--psi-border);
-  background: #1a2332;
+  background: #241e18;
   color: var(--psi-text);
   border-radius: 8px;
   padding: 0.3rem 0.6rem;
+  font-family: inherit;
 }
 
 .app-body {
@@ -58,7 +72,7 @@ a {
 .course-dir {
   border-right: 1px solid var(--psi-border);
   padding: 0.75rem;
-  background: #121820;
+  background: #161310;
 }
 
 .course-dir-title {
@@ -99,7 +113,7 @@ a {
 
 .course-dir a.active,
 .course-dir a:hover {
-  background: #1a2332;
+  background: #241e18;
 }
 
 .course-dir small {
@@ -138,8 +152,6 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  position: sticky;
-  top: 0.75rem;
 }
 
 .lesson-learns-panel {
@@ -189,7 +201,7 @@ a {
 .lesson-timeline li.current a {
   background: var(--psi-accent);
   border-color: var(--psi-accent);
-  color: #0f1419;
+  color: #161310;
 }
 
 .lesson-timeline span {
@@ -227,7 +239,7 @@ a {
 }
 
 .lesson-term {
-  background: #121820;
+  background: #161310;
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
   font-size: 0.9rem;
@@ -251,21 +263,23 @@ a {
 
 .lesson-learns li {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.7rem;
   align-items: flex-start;
-  margin: 0.45rem 0;
+  margin: 0.55rem 0;
+  line-height: 1.45;
 }
 
 .lesson-learn-box {
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--psi-border);
-  border-radius: 3px;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1.5px solid #6b5a45;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  font-size: 0.7rem;
-  margin-top: 0.15rem;
+  margin-top: 0.12rem;
+  background: #161310;
+  color: #161310;
 }
 
 .lesson-learns li.done {
@@ -275,12 +289,12 @@ a {
 .lesson-learns li.done .lesson-learn-box {
   background: var(--psi-ok);
   border-color: var(--psi-ok);
-  color: #0f1419;
+  color: #161310;
 }
 
 .lesson-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  grid-template-columns: 1fr;
   gap: 1rem;
   align-items: start;
 }
@@ -330,8 +344,7 @@ a {
 }
 
 @media (max-width: 860px) {
-  .app-body,
-  .lesson-grid {
+  .app-body {
     grid-template-columns: 1fr;
   }
 

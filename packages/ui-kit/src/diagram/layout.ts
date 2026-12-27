@@ -11,12 +11,12 @@ export function nodePosition(
   if (mobile) {
     const ids = visibleIds ?? topology.nodes.map((item) => item.id);
     const stack = Math.max(0, ids.indexOf(id));
-    return { x: 170, y: 78 + stack * 124 };
+    return { x: 170, y: 86 + stack * 168 };
   }
   const col = pos[0];
   const row = pos[1];
   return {
-    x: 320 + (col - row) * 132,
-    y: 118 + (col + row) * 68,
+    x: 340 + (col - row) * 156,
+    y: 128 + (col + row) * 86,
   };
 }

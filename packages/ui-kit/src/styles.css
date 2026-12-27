@@ -1,14 +1,14 @@
 :root {
-  --psi-bg: #0f1419;
-  --psi-surface: #1a2332;
-  --psi-border: #2d3a4d;
-  --psi-text: #e7ecf3;
-  --psi-muted: #8b9bb4;
-  --psi-ok: #3dd68c;
-  --psi-fail: #f47171;
-  --psi-accent: #6eb6ff;
-  --psi-font: "IBM Plex Sans", system-ui, sans-serif;
-  --psi-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --psi-bg: #12100e;
+  --psi-surface: #1c1814;
+  --psi-border: #3a3228;
+  --psi-text: #f3eadc;
+  --psi-muted: #b3a48f;
+  --psi-ok: #8fce8a;
+  --psi-fail: #e08a72;
+  --psi-accent: #e0b15a;
+  --psi-font: "JetBrains Mono", ui-monospace, monospace;
+  --psi-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 .psi-invariant-bar {
@@ -49,7 +49,7 @@
   padding: 0.4rem 0.55rem;
   border-radius: 6px;
   border: 1px solid var(--psi-border);
-  background: #0f1419;
+  background: #161310;
   color: var(--psi-text);
   min-width: 8rem;
 }
@@ -60,7 +60,7 @@
   padding: 0.5rem 1rem;
   border-radius: 8px;
   border: 1px solid var(--psi-border);
-  background: #243044;
+  background: #2a241c;
   color: var(--psi-text);
   cursor: pointer;
 }
@@ -70,7 +70,7 @@
 }
 
 .psi-btn-primary {
-  background: color-mix(in srgb, var(--psi-accent) 25%, #243044);
+  background: color-mix(in srgb, var(--psi-accent) 28%, #2a241c);
   border-color: var(--psi-accent);
 }
 
@@ -170,14 +170,14 @@
 }
 
 .psi-node rect {
-  fill: #1a2332;
-  stroke: #3d4d66;
+  fill: #241e18;
+  stroke: #5a4d3d;
   stroke-width: 1.5;
 }
 
-.psi-node rect.kind-actor { fill: #1c2a3d; stroke: #6eb6ff; }
-.psi-node rect.kind-service { fill: #241f36; stroke: #b7a4ff; }
-.psi-node rect.kind-store { fill: #1b2e2a; stroke: #5dcaa5; }
+.psi-node rect.kind-actor { fill: #243044; stroke: #8fb4d4; }
+.psi-node rect.kind-service { fill: #2a2438; stroke: #c4b4e8; }
+.psi-node rect.kind-store { fill: #1d2c26; stroke: #7dbaa0; }
 .psi-node rect.kind-external { fill: #2e2618; stroke: #e0b15a; }
 
 .psi-node text {
@@ -186,14 +186,52 @@
   font-family: var(--psi-font);
 }
 
-.psi-node-kind {
-  fill: var(--psi-muted);
-  font-size: 9px;
+.psi-pill text {
+  font-family: var(--psi-font);
+  font-weight: 600;
 }
 
-.psi-node-money {
-  fill: #f4d27a;
-  font-size: 9px;
+.psi-pill-name rect {
+  fill: #f3eadc;
+}
+
+.psi-pill-name text {
+  fill: #1a1612;
+}
+
+.psi-pill-role rect {
+  fill: #2a241c;
+  stroke: #6b5a45;
+  stroke-width: 1;
+}
+
+.psi-pill-role text {
+  fill: #f3eadc;
+  font-weight: 500;
+}
+
+.psi-pill-money rect {
+  fill: #e0b15a;
+}
+
+.psi-pill-money text {
+  fill: #1a1612;
+}
+
+.psi-pill-status rect {
+  fill: #e08a72;
+}
+
+.psi-pill-status text {
+  fill: #1a1612;
+}
+
+.psi-pill-new rect {
+  fill: #8fce8a;
+}
+
+.psi-pill-new text {
+  fill: #1a1612;
 }
 
 .psi-money {
@@ -259,7 +297,7 @@
 
 .psi-packet {
   fill: #f4d27a;
-  stroke: #1a2332;
+  stroke: #16120e;
   stroke-width: 2;
 }
 
@@ -273,12 +311,13 @@
 .psi-hud-tile,
 .psi-guard {
   border: 1px solid var(--psi-border);
-  background: #1a2332;
+  background: #241e18;
   color: var(--psi-text);
   border-radius: 8px;
   padding: 0.35rem 0.55rem;
   cursor: pointer;
   text-align: left;
+  font-family: var(--psi-font);
 }
 
 .psi-hud-tile.ok { color: var(--psi-ok); }
@@ -367,10 +406,20 @@
   clip: rect(0 0 0 0);
 }
 
+.psi-diagram-zone {
+  fill: #f3eadc;
+  font-size: 12px;
+  font-family: var(--psi-font);
+  font-weight: 600;
+}
+
 .psi-diagram-event {
   font-size: 0.8rem;
-  color: var(--psi-muted);
-  margin: 0.4rem 0 0;
+  color: #1a1612;
+  background: #f3eadc;
+  border-radius: 12px;
+  padding: 0.55rem 0.8rem;
+  margin: 0.65rem 0 0;
 }
 
 .psi-diagram-table th,

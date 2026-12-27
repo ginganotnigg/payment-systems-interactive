@@ -38,7 +38,7 @@ export function annotateEvent(event: SimEvent): SimEvent {
     case "bank.timeout":
       return { ...event, from: "bank", to: "api", flow: "timeout" };
     case "webhook.received":
-      return { ...event, from: "bank", to: "api", flow: event.flow ?? "request" };
+      return { ...event, from: "bank", to: "webhook", flow: event.flow ?? "request" };
     default:
       return actor ? { ...event, from: actor, to: actor } : event;
   }

@@ -7,10 +7,23 @@ const KINDS: MismatchKind[] = [
   "duplicate",
 ];
 
+const KIND_LABEL: Record<MismatchKind, { en: string; vi: string }> = {
+  missing_in_bank: { en: "Only on the ledger", vi: "Chỉ có trên sổ" },
+  missing_in_ledger: { en: "Only on the bank statement", vi: "Chỉ có trên sao kê" },
+  amount_diff: { en: "Amounts differ", vi: "Số tiền khác nhau" },
+  duplicate: { en: "Duplicate line", vi: "Dòng trùng" },
+};
+
+const SOURCE_LABEL = {
+  ledger: { en: "Ledger", vi: "Sổ" },
+  bank: { en: "Bank", vi: "Ngân hàng" },
+} as const;
+
 export interface ReconciliationPanelProps {
   lines: StatementLine[];
   mismatches: Array<{ id: string; detail: string }>;
   picks: Record<string, MismatchKind | undefined>;
+  locale?: "en" | "vi";
   onPick: (id: string, kind: MismatchKind) => void;
   score?: { correct: number; total: number };
 }
@@ -19,6 +32,7 @@ export function ReconciliationPanel({
   lines,
   mismatches,
   picks,
+  locale = "en",
   onPick,
   score,
 }: ReconciliationPanelProps) {
@@ -28,15 +42,15 @@ export function ReconciliationPanel({
         <table className="psi-ledger-table">
           <thead>
             <tr>
-              <th>Src</th>
-              <th>Ref</th>
-              <th style={{ textAlign: "right" }}>Amount</th>
+              <th>{locale === "vi" ? "Nguồn" : "Source"}</th>
+              <th>{locale === "vi" ? "Mã" : "Ref"}</th>
+              <th style={{ textAlign: "right" }}>{locale === "vi" ? "Số tiền" : "Amount"}</th>
             </tr>
           </thead>
           <tbody>
             {lines.map((l) => (
               <tr key={l.id}>
-                <td>{l.source}</td>
+                <td>{SOURCE_LABEL[l.source][locale]}</td>
                 <td>{l.ref}</td>
                 <td style={{ textAlign: "right" }}>{l.amountMinor}</td>
               </tr>
@@ -45,7 +59,9 @@ export function ReconciliationPanel({
         </table>
       </div>
       <div className="psi-panel">
-        <h3 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem" }}>Classify mismatches</h3>
+        <h3 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem" }}>
+          {locale === "vi" ? "Phân loại chỗ lệch" : "Classify mismatches"}
+        </h3>
         {mismatches.map((m) => (
           <div key={m.id} style={{ marginBottom: "0.75rem" }}>
             <div style={{ fontSize: "0.8125rem", marginBottom: "0.35rem" }}>
@@ -56,10 +72,10 @@ export function ReconciliationPanel({
               value={picks[m.id] ?? ""}
               onChange={(e) => onPick(m.id, e.target.value as MismatchKind)}
             >
-              <option value="">— pick —</option>
+              <option value="">{locale === "vi" ? "— chọn —" : "— pick —"}</option>
               {KINDS.map((k) => (
                 <option key={k} value={k}>
-                  {k}
+                  {KIND_LABEL[k][locale]}
                 </option>
               ))}
             </select>
@@ -67,7 +83,7 @@ export function ReconciliationPanel({
         ))}
         {score && (
           <p style={{ fontFamily: "var(--psi-mono)", fontSize: "0.8125rem" }}>
-            Score: {score.correct}/{score.total}
+            {locale === "vi" ? "Điểm" : "Score"}: {score.correct}/{score.total}
           </p>
         )}
       </div>

@@ -7,9 +7,22 @@ import {
 } from "@payment/sim-engine";
 import { InvariantBar, ReconciliationPanel } from "@payment/ui-kit";
 import { ChapterShell } from "../components/ChapterShell";
+import { useLocale } from "../i18n/useLocale.js";
+
+const DETAIL_VI: Record<string, string> = {
+  m1: "pay-b: sổ 1.800, ngân hàng 1.900",
+  m2: "pay-c chỉ có trên sổ",
+  m3: "pay-d chỉ có trên sao kê",
+  m4: "pay-e trùng số tiền pay-d phía ngân hàng",
+};
 
 export function Chapter08Page() {
-  const mismatches = useMemo(() => buildDefaultMismatches(), []);
+  const { locale } = useLocale();
+  const mismatches = useMemo(() => {
+    const items = buildDefaultMismatches();
+    if (locale !== "vi") return items;
+    return items.map((item) => ({ ...item, detail: DETAIL_VI[item.id] ?? item.detail }));
+  }, [locale]);
   const [picks, setPicks] = useState<Record<string, MismatchKind | undefined>>({});
   const [graded, setGraded] = useState(false);
 
@@ -21,8 +34,12 @@ export function Chapter08Page() {
       ok: graded && score?.correct === score?.total,
       message:
         graded && score
-          ? `${score.correct}/${score.total} mismatches classified`
-          : "Grade to check invariants",
+          ? locale === "vi"
+            ? `${score.correct}/${score.total} chỗ lệch đã phân loại`
+            : `${score.correct}/${score.total} mismatches classified`
+          : locale === "vi"
+            ? "Chấm để kiểm"
+            : "Grade to check",
       at: 0,
     },
   ];
@@ -35,6 +52,7 @@ export function Chapter08Page() {
           lines={CH08_PUZZLE_LINES}
           mismatches={mismatches}
           picks={picks}
+          locale={locale}
           onPick={(id, kind) => setPicks((p) => ({ ...p, [id]: kind }))}
           score={score}
         />
@@ -44,7 +62,7 @@ export function Chapter08Page() {
           style={{ marginTop: "1rem" }}
           onClick={() => setGraded(true)}
         >
-          Grade
+          {locale === "vi" ? "Chấm" : "Grade"}
         </button>
       </section>
     </ChapterShell>
